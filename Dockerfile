@@ -4,7 +4,15 @@
 FROM node:22.12.0-bookworm-slim AS widget
 WORKDIR /widget
 COPY widget/package.json widget/package-lock.json ./
-RUN npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=5000
+# Optional registry mirror for slow or restricted networks (default: registry.npmjs.org).
+ARG NPM_REGISTRY=
+# Cache mount + retries: a flaky registry connection resumes instead of starting over.
+RUN --mount=type=cache,target=/root/.npm \
+    for i in 1 2 3; do \
+      npm ci --no-audit --no-fund --prefer-offline --fetch-retries=5 --fetch-retry-mintimeout=5000 \
+        ${NPM_REGISTRY:+--registry=$NPM_REGISTRY} && break; \
+      [ "$i" = 3 ] && exit 1; sleep 10; \
+    done
 COPY widget/ ./
 RUN npm run build -- --outfile=/out/widget.js && npm run size -- /out/widget.js
 
