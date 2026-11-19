@@ -9,6 +9,9 @@ from dataclasses import dataclass, field
 
 MD_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
+# MkDocs "blocks" syntax (`/// note | Title` ... `///`), common in docs repos: markers are noise.
+MD_BLOCK = re.compile(r"^\s*/{3,}\s*([A-Za-z][\w-]*)?\s*(?:\|\s*(.*?))?\s*$")
+_BLOCK_LABELS = {"note", "tip", "warning", "info", "danger", "check", "example", "details"}
 
 
 class UnsupportedFileError(ValueError):
@@ -70,6 +73,12 @@ def parse_markdown(text: str, title: str = "", page_or_url: str = "") -> ParsedD
         if FENCE.match(line):
             in_fence = not in_fence
             buf.append(line)
+            continue
+        b = None if in_fence else MD_BLOCK.match(line)
+        if b:
+            kind, label = (b.group(1) or "").lower(), b.group(2)
+            if kind in _BLOCK_LABELS or (label and kind != "tab"):
+                buf.append(f"{label or kind.capitalize()}:")
             continue
         m = None if in_fence else MD_HEADING.match(line)
         if m:

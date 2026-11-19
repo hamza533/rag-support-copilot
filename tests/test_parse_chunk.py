@@ -85,3 +85,24 @@ def test_sniff_by_magic_bytes_not_extension() -> None:
 def test_sniff_rejects_unsupported(data: bytes) -> None:
     with pytest.raises(UnsupportedFileError):
         sniff_kind(data, "file")
+
+
+def test_mkdocs_block_markers_are_removed() -> None:
+    md = "\n".join(
+        [
+            "# T",
+            "/// note | Technical Details",
+            "Paths are typed.",
+            "///",
+            "//// tab | Python",
+            "x",
+            "////",
+            "```",
+            "///",
+            "```",
+        ]
+    )
+    body = parse_markdown(md).sections[0].text
+    assert "Technical Details:" in body
+    assert "tab" not in body and "| Python" not in body
+    assert body.count("///") == 1  # only the one inside the code fence
