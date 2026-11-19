@@ -84,10 +84,11 @@ def mean(values: list[Any]) -> float | None:
     return statistics.fmean(vals) if vals else None
 
 
-async def run_question(item: dict[str, Any], setup: Setup) -> dict[str, Any]:
+async def run_question(item: dict[str, Any], setup: Setup) -> dict[str, Any] | None:
     """Answer with the retrieval threshold disabled, so the run records both the best
     retrieval score and what the model says; the threshold is applied (and calibrated)
-    afterwards."""
+    afterwards. Returns None when the provider keeps failing (the question is retried on
+    the next run); raises QuotaExhaustedError when the daily quota is spent."""
     result: AnswerResult | None = None
     for attempt in range(3):
         try:
@@ -101,10 +102,17 @@ async def run_question(item: dict[str, Any], setup: Setup) -> dict[str, Any]:
                     result = value
             break
         except httpx.HTTPStatusError as exc:
-            if exc.response.status_code == 429 and attempt == 2:
+            status = exc.response.status_code
+            if status == 429 and attempt == 2:
                 raise QuotaExhaustedError("LLM quota exhausted; re-run later to resume") from exc
-            await asyncio.sleep(30 * (attempt + 1))
-    assert result is not None and result.retrieval is not None
+            if status in (400, 401, 403, 404):
+                raise  # configuration problem (key, model name): retrying won't help
+            print(f"  {item['id']}: HTTP {status}, retrying", flush=True)
+        except httpx.TransportError as exc:
+            print(f"  {item['id']}: {type(exc).__name__}, retrying", flush=True)
+        await asyncio.sleep(30 * (attempt + 1))
+    if result is None or result.retrieval is None:
+        return None
     hit_ids = {str(h.chunk_id) for h in result.retrieval.hits}
     hit_sources = [h.link or h.source_uri for h in result.retrieval.hits]
     return {
@@ -142,6 +150,9 @@ async def run_setup(
     for n, item in enumerate(todo, start=1):
         t0 = time.monotonic()
         row = await run_question(item, setup)
+        if row is None:
+            print(f"[{setup.name}] {n}/{len(todo)} {item['id']} skipped (provider errors)", flush=True)
+            continue
         if judge_on and row["answerable"] and not row["model_idk"]:
             verdict = await run_judge(
                 row["question"], row["ground_truth"], row["answer"], row["contexts"]
