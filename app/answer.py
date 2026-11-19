@@ -159,6 +159,14 @@ def build_user_message(question: str, hits: Sequence[Hit]) -> str:
     )
 
 
+def _snippet(text: str, limit: int = 160) -> str:
+    """First words of a chunk, without Markdown markers, cut at a word boundary."""
+    flat = " ".join(re.sub(r"[#*`>|_]+", " ", text).split())
+    if len(flat) <= limit:
+        return flat
+    return flat[:limit].rsplit(" ", 1)[0] + "…"
+
+
 @dataclass
 class Citation:
     number: int
@@ -168,6 +176,7 @@ class Citation:
     url: str | None
     url_or_page: str
     heading_path: str
+    snippet: str = ""  # start of the cited chunk, shown as a quote in source cards
 
     def as_dict(self) -> dict[str, Any]:
         return self.__dict__.copy()
@@ -312,6 +321,7 @@ async def answer(
                     url=h.link,
                     url_or_page=h.location,
                     heading_path=h.heading_path,
+                    snippet=_snippet(h.text),
                 )
             )
     result.total_ms = int((time.perf_counter() - t_start) * 1000)

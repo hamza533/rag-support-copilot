@@ -95,13 +95,17 @@ async def widget_js() -> FileResponse:
 @router.get("/api/public/config")
 async def public_config(_origin: Origin, bot_id: str = "default") -> dict[str, Any]:
     s = get_settings()
-    return {
+    out: dict[str, Any] = {
         "bot_id": bot_id,
         "product_name": s.product_name,
         "greeting": f"Hi! Ask me anything about {s.product_name}. "
         "I answer from the official docs and link my sources.",
         "demo_mode": s.demo_mode,
     }
+    if s.demo_mode:
+        out["demo_answers_used"] = await ratelimit.peek("demo:daily_answers", 86400)
+        out["demo_daily_answers"] = s.demo_daily_answers
+    return out
 
 
 # --------------------------------------------------------------------------- chat

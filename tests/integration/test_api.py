@@ -271,3 +271,58 @@ async def test_health_and_ready(client: httpx.AsyncClient) -> None:
     r = await client.get("/ready")
     assert r.status_code == 200 and r.json()["database"] == "ok"
     assert r.headers["x-content-type-options"] == "nosniff"
+
+
+# --------------------------------------------------------------------------- design endpoints
+
+
+async def test_settings_eval_and_unanswered(client: httpx.AsyncClient) -> None:
+    await seed_doc()
+    for _ in range(2):
+        await ask(client, "What is the best sourdough hydration?")
+    await ask(client, "How many requests per minute does the Pro plan allow?")
+    csrf = await login(client)
+
+    s = (await client.get("/api/admin/settings")).json()
+    assert s["allowed_origins"] == ["http://allowed.test"]
+    assert s["api_base"] == "http://test" and s["lead_webhook_configured"] is False
+    assert "gemini_api_key" not in s and "session_secret" not in s
+
+    ev = (await client.get("/api/admin/eval")).json()
+    assert "available" in ev
+
+    gaps = (await client.get("/api/admin/unanswered")).json()
+    assert len(gaps) == 1 and gaps[0]["count"] == 2
+    assert gaps[0]["question"] == "What is the best sourdough hydration?"
+
+    r = await client.post("/api/admin/settings/test-webhook", headers={"X-CSRF-Token": csrf})
+    assert r.status_code == 409  # no LEAD_WEBHOOK_URL configured
+
+
+async def test_citations_carry_a_snippet(client: httpx.AsyncClient) -> None:
+    await seed_doc()
+    events = await ask(client, "How many requests per minute does the Pro plan allow?")
+    cite = events[-1][1]["citations"][0]
+    assert cite["snippet"] and len(cite["snippet"]) <= 161 and "#" not in cite["snippet"]
+
+
+async def test_retry_lead_webhook(
+    client: httpx.AsyncClient, settings: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    r = await client.post(
+        "/api/leads",
+        headers=ORIGIN,
+        json={"name": "Ada", "email": "ada@example.com", "question": "SSO?"},
+    )
+    lead_id = r.json()["id"]
+    csrf = await login(client)
+    h = {"X-CSRF-Token": csrf}
+    assert (
+        await client.post(f"/api/admin/leads/{lead_id}/retry-webhook", headers=h)
+    ).status_code == 409
+    monkeypatch.setattr(settings, "lead_webhook_url", "https://hooks.test/lead")
+    r = await client.post(f"/api/admin/leads/{lead_id}/retry-webhook", headers=h)
+    assert r.status_code == 200
+    async with session_scope() as s:
+        jobs = (await s.scalars(select(Job).where(Job.kind == "webhook"))).all()
+    assert len(jobs) == 1

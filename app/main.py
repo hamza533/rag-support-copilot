@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__, llm
-from app.api import admin, public
+from app.api import admin, insights, public
 from app.config import get_settings
 from app.db import dispose_engine
 from app.jobs import Worker
@@ -144,6 +144,7 @@ def create_app() -> FastAPI:
 
     app.include_router(public.router)
     app.include_router(admin.router)
+    app.include_router(insights.router)
     return app
 
 

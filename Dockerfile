@@ -4,7 +4,7 @@
 FROM node:22.12.0-bookworm-slim AS widget
 WORKDIR /widget
 COPY widget/package.json widget/package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=5000
 COPY widget/ ./
 RUN npm run build -- --outfile=/out/widget.js && npm run size -- /out/widget.js
 
