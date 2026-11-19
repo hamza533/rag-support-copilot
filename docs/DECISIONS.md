@@ -6,7 +6,7 @@ Short entries: chose X over Y because Z. Newest at the bottom. These feed the RE
 - **Plain Python modules over LangChain/LangGraph**: retrieve-then-answer is ~300 lines of readable code; a framework would add indirection a client has to learn.
 - **Postgres (pgvector + tsvector) over a separate vector DB or Elasticsearch**: one database to run, back up and explain; keyword search catches error codes and product names that embeddings blur.
 - **Postgres job queue (`SKIP LOCKED`, lease, retries, dead-letter) over Redis/Celery**: durable, visible job status with no broker to operate; `WORKER_MODE=embedded` runs it inside the API on Render's free tier.
-- **Gemini Flash + Gemini embeddings (768 dims) over OpenAI**: $0 development with one key; 768 dims keeps the demo inside Neon's free 1 GB. Only `app/llm.py` changes for another provider.
+- **Gemini Flash(-Lite) + Gemini embeddings (768 dims) over OpenAI**: $0 development with one key; 768 dims keeps the demo inside Neon's free 1 GB. Only `app/llm.py` changes for another provider.
 - **Built-in auth (Argon2, server-side sessions, CSRF, roles) over an auth SaaS**: no external dependency or per-seat cost for a small admin team; no credentials in `.env`.
 - **Plain TypeScript widget in Shadow DOM, bundled with esbuild, over React/Preact**: smallest bundle (budget 30 KB gzipped) and full style isolation from the host page.
 - **Next.js + shadcn/ui + Tailwind for the admin UI**: same stack as the other portfolio repos; component code lives in the repo.
@@ -28,6 +28,7 @@ Short entries: chose X over Y because Z. Newest at the bottom. These feed the RE
 - **Demo mode blocks all admin mutations (HTTP 403)**: the public demo admin is view-only; the demo corpus is (re)built from the CLI with `make seed-reset`.
 - **Admin UI calls the API through a Next.js rewrite**: cookies stay first-party (SameSite=Lax) even with the UI on Vercel and the API on Render, so no third-party cookies are needed.
 - **Rate limits in Postgres (fixed windows) over in-memory**: they hold across API replicas, keeping containers stateless.
+- **Default chat model `gemini-3.1-flash-lite` (2026-11-19)**: `gemini-2.5-flash` returns 404 for new API keys, and `gemini-3.8-flash` allows only 20 free-tier requests per day per model, too few for a 60-question eval (~400-500 calls) or a public demo. Flash-Lite works on the free tier and costs $0.25/M input, $1.50/M output (Google's launch price; `PRICE_*` settings feed the cost estimate). Trade-off: weaker than full Flash; switch with `LLM_MODEL=gemini-3.8-flash` on a paid key and re-run `make eval`. Gemini 3 models get `thinkingLevel: minimal` to keep time-to-first-token low.
 
 ## Pending (filled in by `make eval`)
 - **Reranker (`RERANKER`)**: keep on only if `hybrid_rerank` beats `hybrid` on quality and adds ≤ 500 ms p95 and fits in memory. Not yet measured: the eval has not been run with a Gemini key in this environment. Default `off`; it is off on the demo regardless (memory).

@@ -88,7 +88,7 @@ Seeds the corpus plus a prompt-injection test page, runs the three setups, judge
 
 ## Costs
 - **Development: $0**: Gemini free tier, local reranker, local Docker. The only cost is time: free-tier rate limits slow down ingestion and evaluation.
-- **Per answer (paid tier estimate)**: every answer records its tokens and an estimated paid-tier cost (Gemini 2.5 Flash list price, $0.30/M input, $2.50/M output). At ~3,000 input and ~250 output tokens that is about **$0.0018 per answer**. The measured average will come from `make eval`.
+- **Per answer (paid tier estimate)**: every answer records its tokens and an estimated paid-tier cost (Gemini 3.1 Flash-Lite list price, $0.25/M input, $1.50/M output). At ~3,000 input and ~250 output tokens that is about **$0.0011 per answer**. The measured average will come from `make eval`.
 - **Free-tier limits**: Gemini free tier has per-minute and per-day caps, and Google may use free-tier data to improve its products, so only public or synthetic data goes through it. Render free sleeps when idle (~1 min cold start); Neon free is 0.5 GB storage.
 
 ## Live demo
@@ -97,7 +97,7 @@ Not deployed yet (SPEC: nothing is deployed until the project is finished). Plan
 ## Production deployment
 The production profile is Azure, in Bicep under [`deploy/azure/`](deploy/azure/README.md), validated in CI and deployed by the client:
 - **Architecture**: Container Apps (API + separate worker), PostgreSQL Flexible Server with pgvector, Key Vault with a managed identity (no secrets in app settings), Blob Storage, Application Insights collecting the JSON logs. Paid Gemini API or Vertex AI.
-- **Estimated monthly cost**: **~$46 at 1,000 conversations/month**, **~$150 at 10,000** (B2s database; ~$112 staying on B1ms). Assumptions and the breakdown are in `deploy/azure/README.md`.
+- **Estimated monthly cost**: **~$45 at 1,000 conversations/month**, **~$138 at 10,000** (B2s database; ~$100 staying on B1ms). Assumptions and the breakdown are in `deploy/azure/README.md`.
 - **Scaling**: stateless API replicas scale on HTTP load; workers scale on queue depth; Postgres scales up a SKU; HNSW keeps vector search fast as the corpus grows.
 - **Security**: Argon2 + httpOnly/Secure/SameSite cookies + CSRF + login rate limiting; strict Pydantic validation; uploads checked by magic bytes and size; widget output encoding and Shadow DOM; CORS allow-list; security headers; non-root containers on pinned images; Dependabot, CodeQL and a Trivy image scan in CI; retention purge for conversations, leads and jobs.
 

@@ -180,8 +180,11 @@ def _gemini_contents(turns: Sequence[ChatTurn]) -> list[dict[str, Any]]:
 def _generation_config(**extra: Any) -> dict[str, Any]:
     cfg: dict[str, Any] = {"temperature": 0.1, "maxOutputTokens": 1024, **extra}
     # Thinking adds seconds to time-to-first-token; grounded support answers don't need it.
-    if "2.5" in get_settings().llm_model:
+    model = get_settings().llm_model
+    if "2.5" in model:
         cfg["thinkingConfig"] = {"thinkingBudget": 0}
+    elif model.startswith("gemini-3"):
+        cfg["thinkingConfig"] = {"thinkingLevel": "minimal"}
     return cfg
 
 

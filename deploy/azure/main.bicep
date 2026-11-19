@@ -62,7 +62,7 @@ param adminOrigin string
 param productName string = 'FastAPI'
 
 @description('Gemini Flash model name (paid tier in production).')
-param llmModel string = 'gemini-2.5-flash'
+param llmModel string = 'gemini-3.1-flash-lite'
 
 @description('Gemini embedding model name.')
 param embeddingModel string = 'gemini-embedding-001'

@@ -27,7 +27,7 @@
       "value": "FastAPI"
     },
     "llmModel": {
-      "value": "gemini-2.5-flash"
+      "value": "gemini-3.1-flash-lite"
     },
     "embeddingModel": {
       "value": "gemini-embedding-001"

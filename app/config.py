@@ -13,14 +13,14 @@ class Settings(BaseSettings):
     # LLM + embeddings
     llm_provider: Literal["gemini", "fake"] = "gemini"
     gemini_api_key: str = ""
-    llm_model: str = "gemini-2.5-flash"
+    llm_model: str = "gemini-3.1-flash-lite"
     embedding_model: str = "gemini-embedding-001"
     embedding_dim: int = 768
     llm_timeout_s: float = 30.0
     embed_batch_size: int = 50
     # Paid-tier prices (USD per 1M tokens) used for the production cost estimate.
-    price_input_per_m: float = 0.30
-    price_output_per_m: float = 2.50
+    price_input_per_m: float = 0.25
+    price_output_per_m: float = 1.50
 
     # Database
     database_url: str = "postgresql+asyncpg://rag:rag@localhost:5432/rag"

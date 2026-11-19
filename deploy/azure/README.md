@@ -121,9 +121,9 @@ against the Azure pricing pages in late 2026. Prices change; confirm with the
 
 - A conversation has 3 answered questions on average.
 - An answer sends ~4,000 input tokens (8 retrieved chunks × ~400 tokens + prompt + last
-  turns) and returns ~250 output tokens. Gemini 2.5 Flash paid tier: $0.30 per 1M input
-  tokens, $2.50 per 1M output tokens (the same prices `app/config.py` uses for the per-answer
-  cost estimate) → ~$0.0018 per answer, ~$0.0055 per conversation. Query embeddings
+  turns) and returns ~250 output tokens. Gemini 3.1 Flash-Lite paid tier: $0.25 per 1M input
+  tokens, $1.50 per 1M output tokens (the same prices `app/config.py` uses for the per-answer
+  cost estimate) → ~$0.0014 per answer, ~$0.0041 per conversation. Query embeddings
   (`gemini-embedding-001`, $0.15 per 1M tokens) and re-indexing a ~100-page corpus cost
   cents.
 - Container Apps Consumption: $0.000024 per vCPU-second and $0.000003 per GiB-second when
@@ -145,14 +145,14 @@ against the Azure pricing pages in late 2026. Prices change; confirm with the
 | Container Apps (api + worker, 1 replica each, free grant applied) | ~$23 | ~$37 |
 | PostgreSQL Flexible Server compute | $12 (B1ms) | $50 (B2s, recommended) |
 | PostgreSQL storage 32 GB | $4 | $4 |
-| Gemini 2.5 Flash (paid tier) + embeddings | ~$6 | ~$55 |
+| Gemini 3.1 Flash-Lite (paid tier) + embeddings | ~$5 | ~$43 |
 | Log Analytics + Application Insights | $0 (within 5 GB free) | ~$3 |
 | Key Vault, Blob Storage, egress | ~$1 | ~$1 |
-| **Total** | **~$46** | **~$150** |
+| **Total** | **~$45** | **~$138** |
 
-Staying on B1ms at 10,000 conversations brings that column to ~$112; watch the CPU credit
+Staying on B1ms at 10,000 conversations brings that column to ~$100; watch the CPU credit
 balance metric before deciding. The LLM line scales linearly with answers, so the cost per
-conversation settles at roughly $0.006 for the model plus a fixed ~$40 platform floor.
+conversation settles at roughly $0.004 for the model plus a fixed ~$40 platform floor.
 Turning on the reranker (`RERANKER=on`, image built with `INSTALL_RERANKER=true`) needs
 ~2 GiB per API replica (`apiCpu=1`, `apiMemory=2Gi`), which roughly doubles the API line.
 
