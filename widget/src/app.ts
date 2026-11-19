@@ -27,9 +27,8 @@ const DEFAULT_GREETING = "Hi! Ask me anything about the docs. I answer from the 
 const GENERIC_ERROR = "Sorry, something went wrong. Please try again.";
 
 // Icon paths (Feather icons, MIT).
-const I_CHAT =
-  "M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z";
 const I_X = "M18 6 6 18M6 6l12 12";
+const I_SEND = "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z";
 const I_THUMB =
   "M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3";
 
@@ -88,35 +87,55 @@ export function mount(o: Options): HTMLElement {
       "aria-controls": "rsc-panel",
       "data-testid": "rsc-launcher",
     },
-    icon(I_CHAT, "i-chat"),
+    icon(I_SEND, "i-chat"),
     icon(I_X, "i-x"),
+    h("span", { class: "dot", "aria-hidden": "true" }),
   );
+  const askPill = h("span", { class: "ask-pill", "aria-hidden": "true" }, "Ask the docs ✨");
   const titleEl = h("div", { class: "title" }, o.title || "Support");
   const closeBtn = h("button", { type: "button", class: "x", "aria-label": "Close chat" }, icon(I_X));
   const waking = h("div", { class: "waking", role: "status", "data-testid": "rsc-waking" }, WAKING_TEXT);
   waking.hidden = true;
+  const quota = h("div", { class: "strip", "data-testid": "rsc-demo-quota" });
+  quota.hidden = true;
   const msgs = h("div", { class: "msgs", role: "log", "aria-live": "polite", "aria-label": "Messages" });
   const input = h("textarea", {
     class: "input",
     rows: "1",
     maxlength: "1000",
-    placeholder: "Ask a question…",
+    placeholder: "Ask a question about the documentation…",
     "aria-label": "Your question",
     "data-testid": "rsc-input",
   });
-  const sendBtn = h("button", { type: "submit", class: "btn", "data-testid": "rsc-send" }, "Send");
+  const sendBtn = h(
+    "button",
+    { type: "submit", class: "send", "aria-label": "Send", "data-testid": "rsc-send" },
+    icon(I_SEND),
+  );
   const composer = h("form", { class: "composer" }, input, sendBtn);
   const panel = h(
     "div",
     { class: "panel", id: "rsc-panel", role: "dialog", "aria-label": o.title || "Support chat", "data-testid": "rsc-panel" },
-    h("div", { class: "head" }, titleEl, closeBtn),
+    h(
+      "div",
+      { class: "head" },
+      h("span", { class: "logo", "aria-hidden": "true" }, icon(I_SEND)),
+      h(
+        "div",
+        { class: "head-t" },
+        h("div", { class: "title-row" }, titleEl, h("span", { class: "pill" }, "AI Assistant")),
+        h("div", { class: "status" }, h("i"), "Online · answers from the docs"),
+      ),
+      closeBtn,
+    ),
     waking,
+    quota,
     msgs,
     composer,
-    h("div", { class: "foot" }, "Answers come from the docs. Verify important details."),
+    h("div", { class: "foot" }, "Document-verified citations · Verify important details"),
   );
   panel.hidden = true;
-  const root = h("div", { class: "root" }, panel, launcher);
+  const root = h("div", { class: "root" }, panel, askPill, launcher);
   shadow.appendChild(root);
 
   // ---------------------------------------------------------------- helpers
@@ -230,6 +249,11 @@ export function mount(o: Options): HTMLElement {
       if (r.ok) {
         const c = (await r.json()) as Partial<PublicConfig>;
         demoMode = !!c.demo_mode;
+        if (demoMode && typeof c.demo_daily_answers === "number") {
+          const used = typeof c.demo_answers_used === "number" ? c.demo_answers_used : 0;
+          quota.textContent = `Demo limit: ${Math.min(used, c.demo_daily_answers)}/${c.demo_daily_answers} answers used today`;
+          quota.hidden = false;
+        }
         if (typeof c.greeting === "string" && c.greeting) greeting = c.greeting;
         if (!o.title && typeof c.product_name === "string" && c.product_name) {
           const t = `${c.product_name} support`;
@@ -274,8 +298,10 @@ export function mount(o: Options): HTMLElement {
       return b;
     };
     const up = thumb(1);
+    up.classList.add("helpful");
+    up.append(h("span", null, "Helpful"));
     const down = thumb(-1);
-    return h("div", { class: "actions" }, h("span", null, "Helpful?"), up, down, status);
+    return h("div", { class: "actions" }, up, down, status);
   }
 
   // ---------------------------------------------------------------- lead form

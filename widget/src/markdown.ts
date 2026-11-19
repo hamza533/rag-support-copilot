@@ -115,7 +115,8 @@ export function renderMarkdown(src: string, citations: Citation[] = []): Documen
   return frag;
 }
 
-/** The "Sources" list under an answer. Items link only to safe http(s) URLs. */
+/** "Verified documentation sources" cards under an answer. Items link only to safe
+ * http(s) URLs; the quote is the stored chunk text, never model output. */
 export function renderSources(citations: Citation[]): HTMLElement | null {
   if (!citations || !citations.length) return null;
   const ol = h("ol");
@@ -127,10 +128,20 @@ export function renderSources(citations: Citation[]): HTMLElement | null {
       const a = makeLink(c.url, label);
       const main = a || h("span", null, label);
       main.setAttribute("data-testid", "rsc-citation");
-      const li = ol.appendChild(h("li", { value: String(c.number) }, main));
-      if (c.heading_path && c.heading_path !== label) li.append(h("span", { class: "meta" }, c.heading_path));
+      main.classList.add("src-t");
+      const li = ol.appendChild(
+        h("li", { value: String(c.number), class: "src" }, h("span", { class: "src-n" }, String(c.number)), h("div", { class: "src-b" }, main)),
+      );
+      const b = li.lastChild as HTMLElement;
+      if (c.heading_path && c.heading_path !== label) b.append(h("span", { class: "meta" }, c.heading_path));
       // No link: still say where it came from (e.g. a page number in a PDF), as text only.
-      if (!a && c.url_or_page && c.url_or_page !== label) li.append(h("span", { class: "meta" }, c.url_or_page));
+      if (!a && c.url_or_page && c.url_or_page !== label) b.append(h("span", { class: "meta" }, c.url_or_page));
+      if (c.snippet) b.append(h("q", { class: "quote" }, c.snippet));
     });
-  return h("div", { class: "sources" }, h("div", { class: "sources-h" }, "Sources"), ol);
+  return h(
+    "div",
+    { class: "sources" },
+    h("div", { class: "sources-h" }, `Verified documentation sources (${citations.length})`),
+    ol,
+  );
 }

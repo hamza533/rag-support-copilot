@@ -8,6 +8,8 @@ export interface Citation {
   url: string | null;
   url_or_page: string;
   heading_path: string;
+  /** Start of the cited chunk (may be absent on older servers). */
+  snippet?: string;
 }
 
 export interface DonePayload {
@@ -25,4 +27,6 @@ export interface PublicConfig {
   product_name: string;
   greeting: string;
   demo_mode: boolean;
+  demo_answers_used?: number;
+  demo_daily_answers?: number;
 }
