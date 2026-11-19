@@ -63,6 +63,15 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 All decisions with reasons: [docs/DECISIONS.md](docs/DECISIONS.md).
 
+## Screenshots
+Captured from the local stack with the offline fake LLM (`LLM_PROVIDER=fake`), so answer text is a plain extract of the top chunk; the UI, citations and data are real. Design: Google Stitch, see [docs/ui/](docs/ui/README.md).
+
+| Widget: answer with verified sources | Admin: overview |
+|---|---|
+| ![Widget](docs/ui/screens/widget.png) | ![Overview](docs/ui/screens/overview.png) |
+| **Admin: conversation audit** | **Admin: widget & settings** |
+| ![Conversation](docs/ui/screens/conversation.png) | ![Settings](docs/ui/screens/settings.png) |
+
 ## Quick start
 1. `cp .env.example .env` and set `GEMINI_API_KEY` ([get one](https://aistudio.google.com/app/apikey)). No key? Set `LLM_PROVIDER=fake` to click around with offline answers.
 2. `docker compose up --build`, then in a second terminal `make seed` (loads ~85 FastAPI docs pages) and `make create-admin EMAIL=you@example.com`.

@@ -8,23 +8,27 @@
 - Alembic migration 0001 (pgvector, HNSW, GIN, generated tsvector, partial unique index for one active job per source).
 - Tests: unit (URL normalization, parsing/chunking, magic bytes, citation filter, injection delimiters) + integration against real Postgres (re-index success/failure/killed worker, job queue, API: SSE citations, IDK, origin, rate limit, demo cap, leads + webhook retry/idempotency, auth/CSRF/roles, login rate limit, URL de-dup, upload type check).
 - Widget (`widget/`), admin UI (`admin/`), Playwright e2e, eval runner, demo corpus (85 FastAPI docs pages, MIT) and a 60-question test set, Bicep profile, CI/CodeQL/Dependabot/deploy workflows, render.yaml.
+- UI follows the Google Stitch design (project 16685042084934675804): tokens, shell, overview, sources, conversations, leads, settings and the widget. Reference and deviations: docs/ui/stitch-design.md; screenshots: docs/ui/screens/.
+- Verified locally (2026-11-19): both images build; the compose stack (fake LLM) passes the Playwright e2e 6/6 (sign in, upload, cited answer, IDK + lead form, lead/conversation in admin, Shadow DOM isolation); `make seed` ingests 85/85 pages; pytest 64 passed; ruff, mypy, eslint, tsc, prettier clean; widget 31 tests, ~8.7 KB gzipped.
 
-**In progress / not yet verified**
-- Admin UI styling against the Google Stitch design (project 16685042084934675804): the build session couldn't open it (not signed in), so the UI uses shadcn tokens to be restyled later. See docs/ui/README.md.
-- `make eval` has not been run with a Gemini key, so README results, the reranker decision and the calibrated `IDK_THRESHOLD` are pending.
-- The Playwright e2e and the GitHub workflows haven't run on GitHub yet (no remote).
+**Not yet verified**
+- `make eval` has not been run with a Gemini key, so README results, the reranker decision and the calibrated `IDK_THRESHOLD` are pending. No real-model answers have been checked.
+- GitHub workflows haven't run (no remote yet). Locally the e2e ran with Playwright 1.49.1 (the pinned 1.65.1 browser image couldn't be pulled on this network); CI uses the pinned version.
+- Stitch screens 4-6 (conversations, leads, settings) weren't on the canvas; they follow Stitch's written description.
 
 **Next**
-1. Export or share the Stitch screens into `docs/ui/` and restyle the admin UI tokens + shell to match.
-2. Add a real `GEMINI_API_KEY`, `docker compose up`, `make seed`, then `make eval` (expect multi-day on free tier, or set `EVAL_LLM_KEY`). Copy numbers into README, record the reranker + threshold decisions in DECISIONS.md.
-3. Hand-review `eval/testset.jsonl` (all lines are `"reviewed": "pending-human-review"`).
-4. Push to GitHub, open a PR, get CI green.
-5. Deploy the demo (Render + Neon + Vercel), record GIF/video, draft the Upwork case study.
+1. Add a real `GEMINI_API_KEY`, `docker compose up`, `make seed`, then `make eval` (multi-day on free tier, or set `EVAL_LLM_KEY`). Copy numbers into README, record the reranker + threshold decisions in DECISIONS.md.
+2. Hand-review `eval/testset.jsonl` (all lines are `"reviewed": "pending-human-review"`).
+3. Push to GitHub, open a PR, get CI green.
+4. Deploy the demo (Render + Neon + Vercel), record GIF/video, draft the Upwork case study.
 
 ## Blockers / open questions
-- Stitch design access (sign-in or an export).
 - Gemini API key for the evaluation.
 - SPEC §4 says "Ragas"; we implement the Ragas metric definitions ourselves (DECISIONS.md). Confirm that's acceptable.
+
+## Gotcha found this session
+- The fake embedder is a bag of words, so its cosines are far below real embeddings: run e2e/local fake mode with `IDK_THRESHOLD=0.2` (CI does). The 0.55 default is for Gemini embeddings until `make eval` calibrates it.
+- Slow or flaky npm registry: both Dockerfiles take `--build-arg NPM_REGISTRY=<mirror>` (compose passes `NPM_REGISTRY` through).
 
 ## How to verify
 ```bash
@@ -38,3 +42,4 @@ Expected: `/health` → `{"status":"ok"}`, `/ready` → `{"status":"ready"}`; ht
 
 ## Session log
 - 2026-11-19 – Claude Code (desktop) – Initial build of the whole MVP from SPEC.md: backend, migrations, tests, widget, admin UI, eval runner + test set, corpus, Bicep, CI, docs.
+- 2026-11-19 – Claude Code (desktop) – Read the Stitch design and applied it to the admin UI and widget; added design endpoints (settings, eval, unanswered, webhook test/retry); fixed fake-embedder grounding and MkDocs block markers; full stack verified with Playwright e2e and screenshots.
