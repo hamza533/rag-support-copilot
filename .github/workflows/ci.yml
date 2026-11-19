@@ -116,6 +116,8 @@ jobs:
       # Shell env wins over .env in compose interpolation.
       LLM_PROVIDER: fake
       COOKIE_SECURE: "false"
+      # The fake embedder is a bag of words: its cosines are lower than real embeddings.
+      IDK_THRESHOLD: "0.2"
       SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else-0123456789
       E2E_ADMIN_EMAIL: e2e@example.com
       E2E_ADMIN_PASSWORD: e2e-password-123

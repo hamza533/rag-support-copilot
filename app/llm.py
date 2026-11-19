@@ -129,14 +129,24 @@ async def _gemini_embed_batch(texts: Sequence[str], task: EmbedTask) -> list[lis
 
 
 _WORD = re.compile(r"[a-z0-9_]+")
+_FAKE_STOPWORDS = frozenset(
+    "the and for are was were with that this from have has had how what when where which who why "
+    "can could does did you your our they them their its into about many much will would should "
+    "not but all any".split()
+)
 
 
 def _fake_embedding(text: str, dim: int) -> list[float]:
-    """Hashed bag of words: texts sharing words get similar vectors. Offline and deterministic."""
+    """Hashed bag of words: texts sharing words get similar vectors. Offline and deterministic.
+
+    Stopwords are dropped and a plural "s" is stripped, so "returns" matches "return".
+    """
     vec = [0.0] * dim
     for word in _WORD.findall(text.lower()):
-        if len(word) < 3:
+        if len(word) < 3 or word in _FAKE_STOPWORDS:
             continue
+        if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
         h = int.from_bytes(hashlib.blake2b(word.encode(), digest_size=8).digest(), "big")
         vec[h % dim] += 1.0 if (h >> 32) & 1 else -1.0
     if not any(vec):

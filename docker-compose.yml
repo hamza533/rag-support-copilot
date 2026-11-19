@@ -66,6 +66,7 @@ services:
       context: .
       args:
         INSTALL_RERANKER: ${INSTALL_RERANKER:-false}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
     image: rag-support-copilot-api:${APP_VERSION:-dev}
     environment:
       <<: *api-env
@@ -96,6 +97,7 @@ services:
       context: ./admin
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
     environment:
       API_INTERNAL_URL: http://api:8000
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
