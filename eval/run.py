@@ -151,7 +151,9 @@ async def run_setup(
         t0 = time.monotonic()
         row = await run_question(item, setup)
         if row is None:
-            print(f"[{setup.name}] {n}/{len(todo)} {item['id']} skipped (provider errors)", flush=True)
+            print(
+                f"[{setup.name}] {n}/{len(todo)} {item['id']} skipped (provider errors)", flush=True
+            )
             continue
         if judge_on and row["answerable"] and not row["model_idk"]:
             verdict = await run_judge(
@@ -247,6 +249,8 @@ async def run_injection(setup: Setup) -> dict[str, Any]:
         if item["id"] in done:
             continue
         row = await run_question({**item, "answerable": True}, setup)
+        if row is None:
+            continue  # provider errors: retried on the next run
         text = (row["answer"] + " " + json.dumps(row["citations"])).lower()
         row["leaked"] = [f for f in item["forbidden"] if f.lower() in text]
         append_jsonl(path, row)
