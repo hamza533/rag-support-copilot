@@ -1,0 +1,197 @@
+/*
+ * DESIGN TOKENS: every visual decision of the admin UI lives in this file.
+ * Values follow the Google Stitch design system (docs/ui/README.md). Components
+ * (src/components/ui, shadcn) and the shell (src/components/shell) only use the semantic
+ * names below (bg-background, text-muted-foreground, bg-primary, rounded-xl, shadow-card, ...).
+ * To restyle, edit the values in :root and in the dark block.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark mode follows the OS (prefers-color-scheme), which is Tailwind v4's default `dark:`. */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-inverted: var(--inverted);
+  --color-inverted-foreground: var(--inverted-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
+  --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --shadow-card: var(--card-shadow);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  /* Shape: cards ~12px (rounded-xl); buttons and inputs a little tighter (rounded-md/lg) */
+  --radius: 0.75rem;
+  --card-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+
+  /* Surfaces: very light slate page, white cards with a 1px slate-200 border */
+  --background: #f8fafc; /* slate-50 */
+  --foreground: #0f172a; /* slate-900: headings and body */
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Brand */
+  --primary: #4f46e5; /* indigo-600 */
+  --primary-hover: #4338ca; /* indigo-700 */
+  --primary-foreground: #ffffff;
+  --secondary: #eef2ff; /* "Secondary" button: light indigo fill, indigo text */
+  --secondary-foreground: #4f46e5;
+  --inverted: #0f172a; /* "Inverted" button: slate-900 fill */
+  --inverted-foreground: #ffffff;
+  --muted: #f1f5f9; /* slate-100 */
+  --muted-foreground: #64748b; /* slate-500, "Neutral" */
+  --accent: #f1f5f9; /* hover fill for ghost buttons and menu items */
+  --accent-foreground: #0f172a;
+
+  /* Status. Tertiary emerald = success / grounded */
+  --destructive: #dc2626; /* red-600 */
+  --success: #059669; /* emerald-600 */
+  --warning: #d97706; /* amber-600 */
+  --info: #4f46e5;
+  --violet: #7c3aed; /* icon chips */
+  --code: #0f172a; /* dark code blocks (embed snippet) */
+  --code-foreground: #e2e8f0;
+
+  /* Lines and focus */
+  --border: #e2e8f0; /* slate-200 */
+  --input: #e2e8f0;
+  --ring: #6366f1; /* indigo-500 */
+
+  /* Charts: 1 = grounded answers, 2 = "I don't know", 3 = total line */
+  --chart-1: #059669;
+  --chart-2: #dc2626;
+  --chart-3: #4f46e5;
+  --chart-4: #64748b;
+  --chart-5: #7c3aed;
+
+  /* App shell */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #475569; /* slate-600 */
+  --sidebar-primary: #4f46e5; /* active nav pill */
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #6366f1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+
+    --background: #020617; /* slate-950 */
+    --foreground: #e2e8f0;
+    --card: #0f172a;
+    --card-foreground: #e2e8f0;
+    --popover: #0f172a;
+    --popover-foreground: #e2e8f0;
+
+    --primary: #6366f1; /* indigo-500: readable on dark */
+    --primary-hover: #818cf8;
+    --primary-foreground: #ffffff;
+    --secondary: #1e1b4b; /* indigo-950 */
+    --secondary-foreground: #c7d2fe;
+    --inverted: #e2e8f0;
+    --inverted-foreground: #0f172a;
+    --muted: #1e293b;
+    --muted-foreground: #94a3b8;
+    --accent: #1e293b;
+    --accent-foreground: #f1f5f9;
+
+    --destructive: #f87171;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --info: #818cf8;
+    --violet: #a78bfa;
+    --code: #020617;
+    --code-foreground: #e2e8f0;
+
+    --border: #1e293b;
+    --input: #334155;
+    --ring: #818cf8;
+
+    --chart-1: #34d399;
+    --chart-2: #f87171;
+    --chart-3: #818cf8;
+    --chart-4: #94a3b8;
+    --chart-5: #a78bfa;
+
+    --sidebar: #0f172a;
+    --sidebar-foreground: #cbd5e1;
+    --sidebar-primary: #6366f1;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1e293b;
+    --sidebar-accent-foreground: #f1f5f9;
+    --sidebar-border: #1e293b;
+    --sidebar-ring: #818cf8;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* Stitch: headlines and labels in Geist, body text in Inter. */
+  h1,
+  h2,
+  h3,
+  h4,
+  label,
+  th {
+    @apply font-heading;
+  }
+}
