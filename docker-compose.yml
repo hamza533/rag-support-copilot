@@ -39,6 +39,7 @@ services:
       POSTGRES_DB: rag
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
       interval: 3s

@@ -29,6 +29,7 @@ app/static/widget.js
 
 # eval: the LLM-call cache stays local; runs/ and results.* are committed
 eval/.cache/
+eval/runs/*.log
 
 # tool-specific folders (CONVENTIONS 3a)
 .claude/

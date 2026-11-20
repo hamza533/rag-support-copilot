@@ -65,6 +65,15 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     ]
 
 
+def _review_status() -> str:
+    """Test-set review status for the results header (never claims an unfinished review)."""
+    items = load_jsonl(HERE / "testset.jsonl")
+    pending = sum(1 for i in items if str(i.get("reviewed", "")).startswith("pending"))
+    if not pending:
+        return "reviewed by hand"
+    return f"hand review pending for {pending} of {len(items)} questions"
+
+
 def append_jsonl(path: Path, row: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
@@ -302,7 +311,7 @@ def write_report(summary: dict[str, Any]) -> None:
         f"Model `{summary['llm_model']}`, embeddings `{summary['embedding_model']}` "
         f"({summary['embedding_dim']} dims), top-k {summary['top_k']}, judge = same Gemini "
         "Flash model. Test set: eval/testset.jsonl (50 answerable + 10 unanswerable, "
-        "LLM-drafted from the corpus, then reviewed by hand).",
+        f"LLM-drafted from the corpus; {_review_status()}).",
         "",
         "| Metric | " + " | ".join(r["label"] for r in rows) + " |",
         "|---|" + "---|" * len(rows),
