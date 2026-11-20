@@ -12,12 +12,12 @@
 - Verified locally (2026-11-19): both images build; the compose stack (fake LLM) passes the Playwright e2e 6/6 (sign in, upload, cited answer, IDK + lead form, lead/conversation in admin, Shadow DOM isolation); `make seed` ingests 85/85 pages; pytest 64 passed; ruff, mypy, eslint, tsc, prettier clean; widget 31 tests, ~8.7 KB gzipped.
 
 **Not yet verified**
-- `make eval` has not been run with a Gemini key, so README results, the reranker decision and the calibrated `IDK_THRESHOLD` are pending. No real-model answers have been checked.
+- `make eval` is running in daily batches on the Gemini free tier (`gemini-3.1-flash-lite`, about 20 requests/day per model, ~2 per question). Progress: `eval/runs/*.jsonl` and `eval/runs/eval.log`. A Windows scheduled task (`RagSupportCopilotEval`, daily 13:30 UTC+5, via `scripts/eval-resume.ps1`) resumes it and unregisters itself when done; expect ~11 days. `eval/results.md` numbers are partial until no setup says "incomplete". Reranker setup skipped (extra not installed).
 - GitHub workflows haven't run (no remote yet). Locally the e2e ran with Playwright 1.49.1 (the pinned 1.65.1 browser image couldn't be pulled on this network); CI uses the pinned version.
 - Stitch screens 4-6 (conversations, leads, settings) weren't on the canvas; they follow Stitch's written description.
 
 **Next**
-1. Add a real `GEMINI_API_KEY`, `docker compose up`, `make seed`, then `make eval` (multi-day on free tier, or set `EVAL_LLM_KEY`). Copy numbers into README, record the reranker + threshold decisions in DECISIONS.md.
+1. Let the daily eval finish (or set a paid `EVAL_LLM_KEY` to finish in one go), then copy the numbers into README and record the threshold decision in DECISIONS.md. If this folder moves, re-register the task: `powershell -ExecutionPolicy Bypass -File scripts\eval-resume.ps1 -Register -At 13:30`.
 2. Hand-review `eval/testset.jsonl` (all lines are `"reviewed": "pending-human-review"`).
 3. Push to GitHub, open a PR, get CI green.
 4. Deploy the demo (Render + Neon + Vercel), record GIF/video, draft the Upwork case study.
@@ -43,3 +43,4 @@ Expected: `/health` → `{"status":"ok"}`, `/ready` → `{"status":"ready"}`; ht
 ## Session log
 - 2026-11-19 – Claude Code (desktop) – Initial build of the whole MVP from SPEC.md: backend, migrations, tests, widget, admin UI, eval runner + test set, corpus, Bicep, CI, docs.
 - 2026-11-19 – Claude Code (desktop) – Read the Stitch design and applied it to the admin UI and widget; added design endpoints (settings, eval, unanswered, webhook test/retry); fixed fake-embedder grounding and MkDocs block markers; full stack verified with Playwright e2e and screenshots.
+- 2026-11-20 – Claude Code (desktop) – Switched default model to gemini-3.1-flash-lite (2.5 Flash closed to new keys); started the Gemini eval (9/120 runs on day 1, injection 3/3); daily resume task.
