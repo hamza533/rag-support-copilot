@@ -41,8 +41,9 @@ for ($i = 0; $i -lt 30; $i++) {
 }
 if (-not $ready) { Log "Docker is not running; skipped."; exit 1 }
 
-docker compose up -d --no-build --wait db api *>> $Log
-docker compose exec -T api python -m eval.run *>> $Log
+# Pipe through Add-Content: Windows PowerShell's `*>>` would write UTF-16 into the log.
+docker compose up -d --no-build --wait db api 2>&1 | ForEach-Object { "$_" } | Add-Content -Path $Log -Encoding utf8
+docker compose exec -T api python -m eval.run 2>&1 | ForEach-Object { "$_" } | Add-Content -Path $Log -Encoding utf8
 $code = $LASTEXITCODE
 
 # Done when no setup is still incomplete; then stop scheduling.
