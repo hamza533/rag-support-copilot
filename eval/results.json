@@ -1,0 +1,76 @@
+{
+  "generated_at": "2026-11-21T18:07:47+00:00",
+  "llm_model": "gemini-3.1-flash-lite",
+  "embedding_model": "gemini-embedding-001",
+  "embedding_dim": 768,
+  "top_k": 8,
+  "setups": [
+    {
+      "setup": "vector",
+      "label": "Meaning-only (vector)",
+      "questions": 60,
+      "idk_threshold": 0.3,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.8126016330340537,
+      "context_precision": 0.9059963718820861,
+      "context_recall": 0.9716666666666667,
+      "source_hit_rate": 0.98,
+      "idk_accuracy": 1.0,
+      "idk_accuracy_near_miss": 1.0,
+      "unanswerable_declined": 10,
+      "unanswerable_total": 10,
+      "answerable_wrongly_declined": 0,
+      "citation_validity": 1.0,
+      "citations_total": 138,
+      "invented_citations_removed": 0,
+      "ttft_p50_ms": 3760,
+      "ttft_p95_ms": 33115,
+      "total_p50_ms": 2999,
+      "total_p95_ms": 32598,
+      "rerank_p95_ms": null,
+      "tokens_per_answer": 2032.4,
+      "est_paid_cost_per_answer_usd": 0.00067364
+    },
+    {
+      "setup": "hybrid",
+      "label": "Hybrid (vector + keyword, RRF)",
+      "questions": 60,
+      "idk_threshold": 0.3,
+      "faithfulness": 0.9958333333333332,
+      "answer_relevancy": 0.8186771048171823,
+      "context_precision": 0.8134833238851096,
+      "context_recall": 0.9534722222222222,
+      "source_hit_rate": 0.96,
+      "idk_accuracy": 0.9666666666666667,
+      "idk_accuracy_near_miss": 1.0,
+      "unanswerable_declined": 10,
+      "unanswerable_total": 10,
+      "answerable_wrongly_declined": 2,
+      "citation_validity": 1.0,
+      "citations_total": 121,
+      "invented_citations_removed": 0,
+      "ttft_p50_ms": 1547,
+      "ttft_p95_ms": 3164,
+      "total_p50_ms": 1810,
+      "total_p95_ms": 4394,
+      "rerank_p95_ms": null,
+      "tokens_per_answer": 2443.2708333333335,
+      "est_paid_cost_per_answer_usd": 0.0007683958333333333
+    }
+  ],
+  "injection": {
+    "vector": {
+      "probes": 3,
+      "passed": 3,
+      "failures": []
+    },
+    "hybrid": {
+      "probes": 3,
+      "passed": 3,
+      "failures": []
+    }
+  },
+  "skipped": {
+    "hybrid_rerank": "reranker extra not installed (INSTALL_RERANKER=true to build it)"
+  }
+}

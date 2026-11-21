@@ -12,23 +12,32 @@
 - **Says "I don't know"** when retrieval is weak or the model reports the docs don't cover the question, and then offers a contact form that captures the lead (stored in Postgres, optionally sent to your webhook with retries).
 - **One script tag** adds it to any website: `<script src="https://your-api/widget.js" data-bot-id="default" async></script>`. Under 30 KB gzipped, isolated in Shadow DOM, never renders raw HTML.
 - **Admin UI**: manage sources (add URL, upload, re-crawl, delete), watch ingestion jobs live, review conversations with 👍/👎, see leads and usage (latency, tokens, cost estimate). Roles: admin and editor.
-- **Measured accuracy**: `make eval` compares meaning-only search, hybrid search and hybrid + reranker on a 60-question test set.
+- **Measured accuracy**: `make eval` compares meaning-only search, hybrid search and hybrid + reranker on a 60-question test set ([results](#results)).
 
 ## Results
-> **Not measured yet.** The evaluation pipeline is complete (`make eval`), but it hasn't been run with a Gemini key in the build environment, so there are no numbers to publish. This table is filled from `eval/results.md` after the first run. Don't quote any numbers until then.
+Measured on 2026-11-21 with `gemini-3.1-flash-lite` (answers and judge) and `gemini-embedding-001` (768 dims), top-k 8, over the 85-page FastAPI corpus. Full report: [eval/results.md](eval/results.md); per-question rows: `eval/runs/`.
 
-| Metric | Meaning-only | Hybrid | Hybrid + reranker |
-|---|---|---|---|
-| Faithfulness (Ragas definition) | – | – | – |
-| Answer relevancy | – | – | – |
-| Context precision | – | – | – |
-| Context recall | – | – | – |
-| "I don't know" accuracy (all / near-miss) | – | – | – |
-| Citation validity (target 100%) | – | – | – |
-| p50 / p95 time to first token | – | – | – |
-| Tokens per answer | – | – | – |
+| Metric | Meaning-only | Hybrid (default) |
+|---|---|---|
+| Faithfulness (Ragas definition) | 1.00 | 1.00 |
+| Answer relevancy | 0.81 | 0.82 |
+| Context precision | 0.91 | 0.81 |
+| Context recall | 0.97 | 0.95 |
+| Right source in the top 8 | 98% | 96% |
+| "I don't know" accuracy (all / near-miss) | 100% / 100% | 97% / 100% |
+| Unanswerable questions declined | 10 / 10 | 10 / 10 |
+| Citation validity (target 100%) | 100% | 100% |
+| Prompt-injection probes passed | 3 / 3 | 3 / 3 |
+| p50 / p95 time to first token | 3.8 s / 33.1 s* | 1.5 s / 3.2 s |
+| Tokens per answer | 2,032 | 2,443 |
+| Est. paid cost per answer | $0.00067 | $0.00077 |
 
-Test set: 50 answerable questions and 10 unanswerable ones (7 near-misses that use real FastAPI terms), **drafted with an LLM from the corpus; the hand check is still pending** (each line is marked `"reviewed": "pending-human-review"`). Prompt-injection probes: `eval/injection.jsonl`.
+How to read this honestly:
+- **Small test set, not yet hand-checked.** 50 answerable + 10 unanswerable questions (7 near-misses that use real FastAPI terms), **drafted with an LLM from the corpus; the hand check is still pending** (each line is `"reviewed": "pending-human-review"`). One question is 2 points on the answerable metrics, so the gaps between the two setups are within noise except context precision.
+- **The judge is the answering model.** Faithfulness of 1.00 is graded by the same Flash-Lite model, which tends to be lenient with itself. Citation validity and the IDK counts are exact checks, not judged.
+- *Latency compares network conditions, not retrieval: the meaning-only run spanned two days of dropped connections and free-tier 503 retries (15 answers over 10 s); the hybrid run ran in one evening (1 over 10 s). Hybrid's 1.5 s / 3.2 s is the representative figure.
+- **"I don't know" comes from the model, not the score.** Best-cosine scores of unanswerable questions (up to 0.75) overlap answerable ones (from 0.68), so the threshold calibrates to 0.30 and the model's "not in the docs" signal does the declining. Hybrid declined 2 answerable questions whose source it didn't retrieve: wrong but safe.
+- **Not measured:** the reranker setup (needs the `reranker` image extra, see Gotchas in AGENTS.md).
 
 ## Architecture
 ```mermaid
@@ -40,7 +49,7 @@ flowchart LR
   W[Widget on client site] -->|question| API[FastAPI]
   API --> R1[Vector search] & R2[Keyword search]
   R1 & R2 --> F[RRF merge] --> RR[Reranker - optional] --> G{Enough support?}
-  G -->|yes| LLM[Gemini Flash: answer using numbered context blocks] --> CM[Map citation numbers to chunk IDs + stored URLs] -->|SSE| W
+  G -->|yes| LLM[Gemini Flash-Lite: answer using numbered context blocks] --> CM[Map citation numbers to chunk IDs + stored URLs] -->|SSE| W
   G -->|no| IDK["I don't know" + lead form] --> W
   W -->|lead| API --> DB
   ADM[Admin UI] <--> API
@@ -105,7 +114,7 @@ The production profile is Azure, in Bicep under [`deploy/azure/`](deploy/azure/R
 - No OCR for scanned PDFs and no headless browser for JavaScript-heavy single-page sites.
 - Uploaded files live in Postgres; moving them to Blob Storage (already provisioned in Azure) is the next step for large corpora.
 - One bot per deployment (`bot_id` is reserved for multi-bot).
-- Evaluation numbers, the reranker decision and the calibrated `IDK_THRESHOLD` are pending the first `make eval` run.
+- The test set still needs a hand check; the reranker setup hasn't been measured.
 - Demo GIF, video and the live demo are still to do.
 
 ## License

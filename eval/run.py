@@ -309,8 +309,8 @@ def write_report(summary: dict[str, Any]) -> None:
         "",
         f"Generated {summary['generated_at']} by `make eval` (`python -m eval.run`). "
         f"Model `{summary['llm_model']}`, embeddings `{summary['embedding_model']}` "
-        f"({summary['embedding_dim']} dims), top-k {summary['top_k']}, judge = same Gemini "
-        "Flash model. Test set: eval/testset.jsonl (50 answerable + 10 unanswerable, "
+        f"({summary['embedding_dim']} dims), top-k {summary['top_k']}, judge = the same "
+        "model. Test set: eval/testset.jsonl (50 answerable + 10 unanswerable, "
         f"LLM-drafted from the corpus; {_review_status()}).",
         "",
         "| Metric | " + " | ".join(r["label"] for r in rows) + " |",

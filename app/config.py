@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     retrieval_top_k: int = 8
     retrieval_candidates: int = 30
     retrieval_mode: Literal["vector", "hybrid"] = "hybrid"
-    idk_threshold: float = 0.55
+    idk_threshold: float = 0.30
     history_turns: int = 6
     product_name: str = "FastAPI"
 
