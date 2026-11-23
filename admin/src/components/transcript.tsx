@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { AnswerText } from "@/components/answer-text";
 import { StatusChip } from "@/components/status";
 import { DASH, formatDateTime, formatInt, formatMs, formatUsd, safeHttpUrl } from "@/lib/format";
 import type { Citation, Message } from "@/lib/types";
@@ -150,14 +151,15 @@ function MessageItem({ m }: { m: Message }) {
       </div>
       <div
         className={cn(
-          "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap",
+          "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words",
           isUser
-            ? "bg-primary text-primary-foreground rounded-br-md"
+            ? "bg-primary text-primary-foreground rounded-br-md whitespace-pre-wrap"
             : "bg-muted text-foreground rounded-bl-md",
         )}
       >
-        {/* Rendered as text: the message is never interpreted as HTML. */}
-        {m.text}
+        {/* Never interpreted as HTML: visitor text is plain text, answers go through a
+            Markdown-subset renderer that only creates text nodes. */}
+        {isUser || m.idk ? m.text : <AnswerText text={m.text} />}
       </div>
       {!isUser && (
         <div className="flex w-full max-w-[85%] flex-col gap-3">
