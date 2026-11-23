@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from typing import Any
 
 import httpx
@@ -11,7 +12,7 @@ from sqlalchemy import select
 from app import handlers
 from app.auth import hash_password
 from app.db import session_scope
-from app.models import Job, Lead, Source, User
+from app.models import Job, Lead, Message, Source, User
 from tests.integration.conftest import add_markdown_source, parse_sse, run_jobs
 
 ORIGIN = {"Origin": "http://allowed.test"}
@@ -80,6 +81,26 @@ async def test_conversation_continues_and_feedback(client: httpx.AsyncClient) ->
         },
     )
     assert r.status_code == 404
+
+
+async def test_question_is_stored_before_its_answer(client: httpx.AsyncClient) -> None:
+    # Both rows are written in one transaction; with server-side now() they tied and the
+    # transcript (and the history sent to the model) could show the answer first.
+    await seed_doc()
+    first = await ask(client, "Pro plan requests per minute?")
+    cid = first[0][1]["conversation_id"]
+    await ask(client, "And the error code?", conversation_id=cid)
+    async with session_scope() as session:
+        rows = (
+            await session.scalars(
+                select(Message)
+                .where(Message.conversation_id == uuid.UUID(cid))
+                .order_by(Message.created_at)
+            )
+        ).all()
+    assert [m.role for m in rows] == ["user", "assistant", "user", "assistant"]
+    times = [m.created_at for m in rows]
+    assert times == sorted(times) and len(set(times)) == len(times)
 
 
 async def test_origin_allow_list(client: httpx.AsyncClient) -> None:

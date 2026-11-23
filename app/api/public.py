@@ -6,6 +6,7 @@ import json
 import logging
 import uuid
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -136,7 +137,8 @@ async def _load_history(conversation_id: uuid.UUID) -> list[ChatTurn]:
             await session.scalars(
                 select(Message)
                 .where(Message.conversation_id == conversation_id)
-                .order_by(Message.created_at.desc())
+                # Tie-break so an answer never sorts before its question.
+                .order_by(Message.created_at.desc(), Message.role.asc())
                 .limit(turns)
             )
         ).all()
@@ -162,6 +164,9 @@ def done_payload(r: AnswerResult, message_id: uuid.UUID) -> dict[str, Any]:
 @router.post("/api/chat", dependencies=[Depends(per_ip_limit)])
 async def chat(body: ChatIn, origin: Origin) -> StreamingResponse:
     s = get_settings()
+    # Explicit times: both rows are written in one transaction, where now() is identical,
+    # so ordering by created_at could put the answer before its question.
+    asked_at = datetime.now(UTC)
     async with session_scope() as session:
         conv = (
             await session.get(Conversation, body.conversation_id) if body.conversation_id else None
@@ -195,7 +200,14 @@ async def chat(body: ChatIn, origin: Origin) -> StreamingResponse:
             return
         assert result is not None
         async with session_scope() as session:
-            session.add(Message(conversation_id=conversation_id, role="user", text=body.message))
+            session.add(
+                Message(
+                    conversation_id=conversation_id,
+                    role="user",
+                    text=body.message,
+                    created_at=asked_at,
+                )
+            )
             await session.flush()
             msg = Message(
                 conversation_id=conversation_id,
@@ -209,6 +221,7 @@ async def chat(body: ChatIn, origin: Origin) -> StreamingResponse:
                 tokens_in=result.tokens_in,
                 tokens_out=result.tokens_out,
                 cost_usd=result.cost_usd,
+                created_at=datetime.now(UTC),
             )
             session.add(msg)
             await session.flush()

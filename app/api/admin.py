@@ -349,7 +349,9 @@ async def get_conversation(
         raise HTTPException(404, "conversation not found")
     msgs = (
         await session.scalars(
-            select(Message).where(Message.conversation_id == conv.id).order_by(Message.created_at)
+            select(Message)
+            .where(Message.conversation_id == conv.id)
+            .order_by(Message.created_at, Message.role.desc())  # tie: question first
         )
     ).all()
     return {
