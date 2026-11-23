@@ -35,6 +35,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.12.8-slim-bookworm AS runtime
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH="/app/.venv/bin:$PATH" \
     HF_HOME=/app/.cache/huggingface
+# The pinned Python tag freezes its Debian point release; pull in Debian security fixes
+# (CI's Trivy scan fails on fixable CRITICAL CVEs, e.g. in openssl and gnutls).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --home /app app
 WORKDIR /app
 COPY --from=build --chown=app:app /app /app
