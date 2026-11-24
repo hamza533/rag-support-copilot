@@ -327,7 +327,6 @@ if (want("dashboard") || want("sources")) {
     const dialog = p.getByRole("dialog");
     await dialog.waitFor();
     await settle(p);
-    await p.screenshot({ path: `${TEX}/sources-dim.png` }); // page under the modal overlay
     const dlg = await box(dialog);
     await dialog.screenshot({ path: `${TEX}/modal-empty.png` });
     await p.getByTestId("add-url-input").fill("https://fastapi.tiangolo.com/tutorial/");

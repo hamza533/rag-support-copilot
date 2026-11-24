@@ -46,7 +46,7 @@ export const BlurLine: React.FC<{
 
 /** Narrative caption: a lower-third card, Geist 600 / 64px (≈58px ascender-to-descender at 1080p,
  *  Q11 ≥ 56px), bottom-left so it never covers the widget panel on the right. */
-export const Caption: React.FC<{ text: string; duration: number }> = ({ text, duration }) => {
+export const Caption: React.FC<{ text: string; duration: number; maxWidth?: number }> = ({ text, duration, maxWidth = 1180 }) => {
   const f = useCurrentFrame();
   const inT = interpolate(f, [0, 10], [0, 1], clamp);
   const outT = interpolate(f, [duration - 8, duration], [1, 0], clamp);
@@ -76,8 +76,9 @@ export const Caption: React.FC<{ text: string; duration: number }> = ({ text, du
           background: 'rgba(255,255,255,.9)',
           border: `1px solid ${T.border}`,
           boxShadow: '0 18px 50px rgba(15,23,42,.16)',
-          maxWidth: 1180,
+          maxWidth,
           textAlign: 'left',
+          textWrap: 'balance',
         }}
       >
         {text}
@@ -95,7 +96,7 @@ export const TitleCard: React.FC<{ title: string; sub?: string; accent?: string[
 }) => {
   const f = useCurrentFrame();
   // card windows: title 64f (≈20f per word), subtitle 60f starting 22f later (overlap = one
-  // sentence, not two beats); the hand-off starts at duration − 14.
+  // sentence, not two beats); the hand-off starts at duration − 14 (subtitle needs duration ≥ 100).
   const tTitle = interpolate(f, [4, 68], [0, 1], clamp);
   const tSub = interpolate(f, [26, 86], [0, 1], clamp);
   const fadeOut = interpolate(f, [duration - 8, duration], [1, 0], clamp);

@@ -216,11 +216,12 @@ export const IdkShot: React.FC = () => {
   const clickPage = { x: W.msgsWin.x + sub.x + sub.w / 2, y: W.msgsWin.y + sub.y + sub.h / 2 - scrollAt(K.click) };
   const cam = PANEL_CAM;
   const clickScreen = { x: 960 + (clickPage.x - cam.cx) * cam.zoom, y: 540 + (clickPage.y - cam.cy) * cam.zoom };
-  // punch-in about the click point: 1→1.4 (12f out-cubic), hold 20f, 18f back (inOut-cubic)
+  // punch-in: 1→1.3 (12f out-cubic), hold 20f, 18f back (inOut-cubic). The card's 1.4 pushed the
+  // form off the right edge here (panel sits at the frame edge), so 1.3 about a pivot left of the click.
   const punch =
     f < K.click + 32
-      ? interpolate(f, [K.click, K.click + 12], [1, 1.4], { ...clamp, easing: Easing.out(Easing.cubic) })
-      : interpolate(f, [K.click + 32, K.click + 50], [1.4, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+      ? interpolate(f, [K.click, K.click + 12], [1, 1.3], { ...clamp, easing: Easing.out(Easing.cubic) })
+      : interpolate(f, [K.click + 32, K.click + 50], [1.3, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const hover = interpolate(f, [K.click - 6, K.click - 2], [0, 1], clamp);
   const press = interpolate(f, [K.click, K.click + 2, K.click + 6], [1, 0.94, 1], clamp);
   const dip = interpolate(f, [K.click, K.click + 2, K.click + 6], [0, 3, 0], clamp);
@@ -233,7 +234,7 @@ export const IdkShot: React.FC = () => {
   const formStrip = typed ? I.filled : E;
 
   return (
-    <AbsoluteFill style={{ transform: `scale(${punch})`, transformOrigin: `${clickScreen.x}px ${clickScreen.y}px` }}>
+    <AbsoluteFill style={{ transform: `scale(${punch})`, transformOrigin: `${clickScreen.x + 260}px ${clickScreen.y}px` }}>
       <PageCam src="textures/widget-backplate.png" pageH={1080} keys={[{ frame: 0, ...cam }]}>
         <ComposerTyping f={f} start={K.type} send={K.send} file="composer-idk.png" text={I.composerText} h={I.composerFilledH ?? 51} />
         <div style={{ position: 'absolute', left: W.msgsWin.x, top: W.msgsWin.y, width: W.msgsWin.w, height: W.msgsWin.h, overflow: 'hidden' }}>

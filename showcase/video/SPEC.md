@@ -12,7 +12,7 @@ decisions below are recorded instead of confirmed.
 | Audience | Clients hiring for a "chatbot on our docs" / RAG build; mostly non-technical founders and product people, some engineers. |
 | Core message | It answers *with proof*, it is honest when it doesn't know, and you can measure it. |
 | Must-show features | 1 cited streaming answer in the embeddable widget · 2 "I don't know" + lead form · 3 admin dashboard (quality, latency, gaps) · 4 adding a docs source · 5 measured accuracy · brand open/close. |
-| Format | 1920×1080, 30 fps, ~51 s, English, captions on every feature shot (works muted in feeds). |
+| Format | 1920×1080, 30 fps, ~50 s, English, captions on every feature shot (works muted in feeds). |
 | Audio | No BGM given → Agent picks `bgm-tech-house.mp3` from the library; SFX from the library. Two renders: with BGM and without (SFX kept). |
 | Data | All on-screen data is public or fictional: FastAPI docs (MIT) as the corpus, demo questions, fictional lead "Sam Rivera / sam.rivera@example.com", demo admin `admin@example.com`. Eval numbers are the real measured results (`eval/results.json`, hybrid setup). |
 
@@ -21,7 +21,7 @@ decisions below are recorded instead of confirmed.
 | Requirement | Decision |
 |---|---|
 | Real product, not a mock | Every product surface is a real 2x screenshot from the running stack (`scripts/showcase/video-capture.mjs`); motion is added in Remotion. Hand-built pieces: title cards, captions, the odometer metric, the outro wordmark (non-replication surfaces, Q1). |
-| Portfolio viewers watch muted, on small screens | Captions 64 px Geist 600 (≈58 px ascender-to-descender, Q11 ≥ 56 px) in a lower-third card at the bottom left, clear of the widget panel. |
+| Portfolio viewers watch muted, on small screens | Captions 64 px Geist 600 (≈56 px ascender-to-descender measured, Q11 ≥ 56 px) in a lower-third card at the bottom left, clear of the widget panel. |
 | Credibility | Numbers in the video equal `eval/results.json`; the metric shot names what is measured. |
 | Attention span | Open ≈ 4 s, one feature per shot, 2 breathing title cards, every shot ends in a true rest ≥ 30 f. |
 
@@ -71,19 +71,21 @@ Transitions (shot-transitions card): style C focus hand-off at every seam (14 f 
 |---|---|---|---|---|
 | 1 | 0–125 | Logo chip lands (f6–24, y1 > 1); "Support Copilot" blur-slides over 64 f (≈20 f per word, settled f76); tagline (f34–98); hold to the hand-off (≥ 30 f on the wordmark) | blur-slide | — (brand) |
 | 2 | 111–418 | Sharp establishing frame of the docs page (15 f) → camera pushes onto the widget (40 f, viewport stays inside the page). Question types (18 chars/s), Send, bubble lands; answer arrives block by block (summary first, 22 f before the next block), list scrolls with it; sources block converges; one panel completion pulse; camera pushes onto the citation (zoom 2.3: "[4]" and the source card read at full size); 36 f rest | ai-stream-response | "Every answer cites its source." |
-| 3 | 404–512 | Title card "No made-up answers." | blur-slide (64 f window) | — |
-| 4 | 498–832 | Off-topic question types and sends; "I don't know" lands; lead form converges; name and email type; cursor arcs in (wrist overshoot), 4 f hover lift, clicks Send: press + ripple + punch-in 1→1.4, hold 20 f, back 18 f; form fades into the success note; 36 f rest | cursor performance A | "It says “I don’t know” and takes a message." |
-| 5 | 818–993 | Dashboard: close on the KPI row (zoom 1.52, hold 20 f) → 100 f crane to full-bleed zoom 1.0; each card row pulses once (0.15 ink) as it enters; 41 f static with the documentation-gaps table uncovered | crane-rise-reveal | "See answer quality, speed and documentation gaps." (ends before the static) |
-| 6 | 979–1149 | Sources page; "Add source URL" pressed; the real dialog grows out of the button over the app's own 50 % black overlay; URL types in; camera eases onto the dialog; one highlight ring on "Start crawl & ingestion" | custom dialog morph | "Add a docs site or upload PDFs." |
-| 7 | 1135–1243 | Title card "Accuracy you can measure." | blur-slide | — |
-| 8 | 1229–1394 | "100%" rolls and locks digit by digit (42/49/56 f), lock pulse, label "of citations point to a real source", chips "Faithfulness 0.996 · 10 / 10 off-topic questions declined · 3 / 3 injection probes ignored"; ≥ 45 f static | odometer | (label is the caption) |
-| 9 | 1380–1540 | Group photo: widget panel, source card, lead form, KPI card, eval card, dialog fly in; wordmark letterpress; rule; "FastAPI · Postgres + pgvector · Gemini · Next.js"; sign-off hold; fade | outro-group-photo-launch | — (clean) |
+| 3 | 404–494 | Title card "No made-up answers." | blur-slide (64 f window) | — |
+| 4 | 480–814 | Off-topic question types and sends; "I don't know" lands; lead form converges; name and email type; cursor arcs in (wrist overshoot), 4 f hover lift, clicks Send: press + ripple + punch-in 1→1.3, hold 20 f, back 18 f; form fades into the success note; 36 f rest | cursor performance A | "It says “I don’t know” and takes a message." |
+| 5 | 800–975 | Dashboard: close on the KPI row (zoom 1.52, hold 20 f) → 100 f crane to full-bleed zoom 1.0 (top-aligned, the top bar stays whole); each card row pulses once (0.15 ink) as it enters; 41 f static with the documentation-gaps table uncovered | crane-rise-reveal | "See answer quality and documentation gaps." (ends before the static) |
+| 6 | 961–1131 | Sources page; "Add source URL" pressed; the real dialog grows out of the button over the app's own 50 % black overlay; URL types in; camera eases onto the dialog; one highlight ring on "Start crawl & ingestion" | custom dialog morph | "Add a docs site or upload PDFs." |
+| 7 | 1117–1207 | Title card "Accuracy you can measure." | blur-slide | — |
+| 8 | 1193–1358 | "100%" rolls and locks digit by digit (42/49/56 f), lock pulse, label "of citations point to a real source", chips "Faithfulness 0.996 · 10 / 10 off-topic questions declined · 3 / 3 injection probes ignored"; ≥ 45 f static | odometer | (label is the caption) |
+| 9 | 1344–1504 | Group photo: widget panel, source card, lead form, KPI card, eval card, dialog fly in; wordmark letterpress; rule; "FastAPI · Postgres + pgvector · Gemini · Next.js"; sign-off hold; fade | outro-group-photo-launch | — (clean) |
 
-Total 1540 f = 51.3 s. Numbers: citation validity 1.0, faithfulness 0.99583, 10/10 unanswerable declined, 3/3 injection probes (eval/results.json, hybrid).
+Total 1504 f = 50.1 s. Numbers: citation validity 1.0, faithfulness 0.99583, 10/10 unanswerable declined, 3/3 injection probes (eval/results.json, hybrid).
 
 ## 4. Deliberate deviations
 - ai-stream-response: the 6–8 evidence rows with lagged status icons become the widget's real answer blocks plus one converging sources block (the product has one source card for this answer); its camera is a push (1→1.5, later 2.3 onto the citation) instead of the card's 1.04→1.0 micro-retreat, because the citation must be readable.
 - crane-rise-reveal starts at zoom 1.52 on the whole KPI row (3.2 would show one number) and rises toward the bottom; row pulse 0.15 ink on white cards (card: 0.22 on grey).
+- input-trigger-moves A punches in to 1.3 (card 1.4) about a pivot left of the click: the panel sits at the frame's right edge and 1.4 pushed the form off-frame.
+- The dashboard caption avoids "speed": the demo's p95 latency (one slow 22 s answer) doesn't support it.
 - Typing at ~18 characters per second (a quick human typist) to keep the shots under ~10 s.
 - BGM is a bed, not cut-to-beat (no beat analysis); all cuts are focus hand-offs, so there are no hard cuts to land on beats.
 - Audio output lag is not measured for this pipeline; cues are pulled 1 f earlier per the skill's ~1.3 f measurement for the same Remotion → AAC path.

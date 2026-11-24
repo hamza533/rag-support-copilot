@@ -17,7 +17,7 @@ import layout from '../public/layout.json';
 // fades over the overlap while the incoming one starts 2f later and pulls focus 8px→0.
 export const OVERLAP = 14;
 
-const TITLE_DURATION = 108; // blur-slide windows need ~90f; the hand-off starts at 94
+const TITLE_DURATION = 90; // 64f blur-slide window + ~8f rest; the hand-off starts at 76
 const durations = {
   open: OPEN_DURATION,
   answer: ANSWER_DURATION,
@@ -67,11 +67,12 @@ const SCENES: Record<ShotId, React.FC> = {
   outro: Outro,
 };
 
-export const CAPTIONS: { shot: ShotId; from: number; to: number; text: string }[] = [
+// maxWidth: widget shots keep clear of the panel on the right; full-width shots can run wider
+export const CAPTIONS: { shot: ShotId; from: number; to: number; text: string; maxWidth?: number }[] = [
   { shot: 'answer', from: A.send + 4, to: ANSWER_DURATION - 12, text: 'Every answer cites its source.' },
   { shot: 'idk', from: K.send + 4, to: IDK_DURATION - 12, text: 'It says “I don’t know” and takes a message.' },
   // ends before the static so the documentation-gaps table is visible uncovered
-  { shot: 'dashboard', from: 14, to: 116, text: 'See answer quality, speed and documentation gaps.' },
+  { shot: 'dashboard', from: 14, to: 116, text: 'See answer quality and documentation gaps.', maxWidth: 1600 },
   { shot: 'sources', from: 14, to: SOURCES_DURATION - 12, text: 'Add a docs site or upload PDFs.' },
 ];
 
@@ -139,7 +140,7 @@ export const Main: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => (
     ))}
     {CAPTIONS.map((c) => (
       <Sequence key={c.shot} from={SHOTS[c.shot].from + c.from} durationInFrames={c.to - c.from} name={`caption-${c.shot}`}>
-        <Caption text={c.text} duration={c.to - c.from} />
+        <Caption text={c.text} duration={c.to - c.from} maxWidth={c.maxWidth} />
       </Sequence>
     ))}
     {bgm ? <Bgm /> : null}
