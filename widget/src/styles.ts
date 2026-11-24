@@ -92,6 +92,8 @@ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hi
 @keyframes rsc-b{0%,80%,100%{opacity:.3}40%{opacity:1}}
 .composer{display:flex;align-items:flex-end;gap:8px;margin:10px 12px 6px;padding:6px 6px 6px 12px;border:1px solid var(--rsc-border);border-radius:14px;background:var(--rsc-bg)}
 .composer:focus-within{border-color:var(--rsc-accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+/* the composer ring above shows focus; a second outline on the textarea inside it is noise */
+.input:focus-visible{outline:none}
 .input{flex:1;resize:none;min-height:34px;max-height:120px;padding:7px 0;border:0;background:none;line-height:1.4}
 .send{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:var(--rsc-accent);color:#fff;display:flex;align-items:center;justify-content:center}
 .send svg{width:17px;height:17px}
