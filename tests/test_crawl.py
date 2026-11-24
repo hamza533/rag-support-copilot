@@ -3,7 +3,7 @@
 import httpx
 import pytest
 
-from app.crawl import CrawlError, crawl
+from app.crawl import FETCH_BUDGET_FACTOR, CrawlBlockedError, CrawlError, crawl
 
 
 def page(title: str, body: str, links: list[str]) -> str:
@@ -89,3 +89,82 @@ async def test_unreachable_start_url_raises() -> None:
     async with make_client([]) as client:
         with pytest.raises(CrawlError):
             await crawl("https://acme.test/nope", client=client)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1/",
+        "http://169.254.169.254/latest/",
+        "http://10.1.2.3/admin",
+        "http://[::1]/",
+    ],
+)
+async def test_non_public_start_url_is_blocked(url: str) -> None:
+    requested: list[str] = []
+    async with make_client(requested) as client:
+        with pytest.raises(CrawlBlockedError):
+            await crawl(url, client=client)
+    assert requested == []  # refused before any request
+
+
+async def test_redirect_to_private_address_is_not_followed() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(str(request.url))
+        if request.url.host == "acme.test" and request.url.path == "/":
+            return httpx.Response(
+                302, headers={"location": "http://169.254.169.254/latest/meta-data"}
+            )
+        return httpx.Response(404)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(CrawlError):
+            await crawl("https://acme.test/", client=client)
+    assert not any("169.254" in u for u in requested)
+
+
+async def test_requests_are_bounded_when_pages_yield_nothing() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requested.append(str(request.url))
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        n = int(request.url.path.strip("/") or 0)
+        # every page is noindex (never stored) and links to two new pages
+        html = (
+            '<html><head><meta name="robots" content="noindex"></head><body>'
+            f'<a href="/{2 * n + 1}">a</a><a href="/{2 * n + 2}">b</a></body></html>'
+        )
+        return httpx.Response(200, text=html, headers={"content-type": "text/html"})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(CrawlError):
+            await crawl("https://acme.test/", max_pages=4, client=client)
+    pages_requested = [u for u in requested if not u.endswith("/robots.txt")]
+    assert len(pages_requested) == 4 * FETCH_BUDGET_FACTOR
+
+
+async def test_oversized_response_is_skipped() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/":
+            return httpx.Response(
+                200, text=page("Home", "Hi.", ["/big"]), headers={"content-type": "text/html"}
+            )
+        if request.url.path == "/big":
+            return httpx.Response(200, content=b"x" * 2048, headers={"content-type": "text/html"})
+        return httpx.Response(404)
+
+    from app.config import get_settings
+
+    s = get_settings()
+    old = s.crawl_max_bytes
+    s.crawl_max_bytes = 2000
+    try:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            pages = await crawl("https://acme.test/", client=client)
+    finally:
+        s.crawl_max_bytes = old
+    assert [p.url for p in pages] == ["https://acme.test/"]

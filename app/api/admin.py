@@ -26,6 +26,7 @@ from app.auth import (
     start_session,
 )
 from app.config import get_settings
+from app.crawl import BlockedURLError, assert_public_url
 from app.db import get_session
 from app.jobs import enqueue
 from app.models import Conversation, Job, Lead, Message, Source, Upload, User
@@ -137,9 +138,11 @@ async def list_sources(_auth: Editor, session: DB) -> list[dict[str, Any]]:
     if sources:
         jobs = (
             await session.scalars(
+                # latest job per source only (DISTINCT ON), not the whole job history
                 select(Job)
                 .where(Job.source_id.in_([x.id for x in sources]))
-                .order_by(Job.created_at.desc())
+                .distinct(Job.source_id)
+                .order_by(Job.source_id, Job.created_at.desc())
             )
         ).all()
         for j in jobs:
@@ -158,7 +161,8 @@ async def add_url_source(body: UrlSourceIn, _auth: Editor, session: DB) -> dict[
     s = get_settings()
     try:
         uri = normalize_url(body.url)
-    except InvalidURLError as exc:
+        await assert_public_url(uri)
+    except (InvalidURLError, BlockedURLError) as exc:
         raise HTTPException(422, str(exc)) from exc
     max_pages = min(body.max_pages or s.crawl_max_pages, s.crawl_max_pages)
     src = await session.scalar(select(Source).where(Source.uri == uri))
@@ -217,11 +221,11 @@ async def upload_source(
         session.add(src)
         await session.flush()
     else:
-        old_upload = src.upload_id
+        # The old file is not deleted here: a running ingest job may still be reading it.
+        # The retention purge removes uploads no source references any more, and an ingest
+        # that sees the file change mid-run starts over with the new one (app/ingest.py).
         src.upload_id, src.type = upload.id, kind
         await session.flush()
-        if old_upload:
-            await session.execute(delete(Upload).where(Upload.id == old_upload))
     job = await enqueue(session, "upload", source_id=src.id)
     return {"source": source_out(src, job), "job": job_out(job), "created": created}
 
@@ -270,6 +274,14 @@ async def retry_job(job_id: uuid.UUID, _auth: Editor, session: DB) -> dict[str, 
         raise HTTPException(404, "job not found")
     if job.status != "failed":
         raise HTTPException(409, "only failed (dead-letter) jobs can be retried")
+    if job.source_id is not None:
+        active = await session.scalar(
+            select(Job.id).where(
+                Job.source_id == job.source_id, Job.status.in_(("queued", "running"))
+            )
+        )
+        if active is not None:
+            raise HTTPException(409, "this source already has a queued or running job")
     job.status, job.attempts, job.error = "queued", 0, None
     job.run_after, job.finished_at, job.progress = func.now(), None, 0
     job.progress_note = "re-queued by admin"
@@ -455,6 +467,11 @@ async def update_user(
             await session.execute(text("DELETE FROM sessions WHERE user_id = :u"), {"u": user.id})
     if body.password:
         user.password_hash = hash_password(body.password)
+        # A reset must lock out whoever holds an old session (keep the caller's own).
+        await session.execute(
+            text("DELETE FROM sessions WHERE user_id = :u AND token_hash <> :keep"),
+            {"u": user.id, "keep": auth.session.token_hash},
+        )
     return user_out(user)
 
 

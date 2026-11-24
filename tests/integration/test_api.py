@@ -12,6 +12,7 @@ from sqlalchemy import select
 from app import handlers
 from app.auth import hash_password
 from app.db import session_scope
+from app.jobs import enqueue
 from app.models import Job, Lead, Message, Source, User
 from tests.integration.conftest import add_markdown_source, parse_sse, run_jobs
 
@@ -221,6 +222,60 @@ async def test_auth_csrf_and_roles(client: httpx.AsyncClient) -> None:
     )
     assert r.status_code == 201
     assert (await client.get("/api/admin/users")).status_code == 403  # editors can't
+
+
+async def test_password_reset_revokes_the_users_other_sessions(client: httpx.AsyncClient) -> None:
+    from app.main import app
+
+    csrf = await login(client)  # admin
+    transport = httpx.ASGITransport(app=app, client=("10.0.0.2", 1234))
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as other:
+        await login(other, "editor")
+        assert (await other.get("/api/admin/sources")).status_code == 200
+        users = (await client.get("/api/admin/users")).json()
+        editor = next(u for u in users if u["email"] == "editor@example.com")
+        r = await client.patch(
+            f"/api/admin/users/{editor['id']}",
+            json={"password": "a-brand-new-passphrase"},
+            headers={"X-CSRF-Token": csrf},
+        )
+        assert r.status_code == 200
+        assert (await other.get("/api/admin/sources")).status_code == 401  # locked out
+    assert (await client.get("/api/admin/sources")).status_code == 200  # admin keeps theirs
+
+
+async def test_retry_refuses_when_the_source_already_has_an_active_job(
+    client: httpx.AsyncClient,
+) -> None:
+    csrf = await login(client)
+    async with session_scope() as s:
+        src = Source(
+            type="url",
+            uri="https://docs.test/a",
+            title="a",
+            max_pages=1,
+            active_version=0,
+            chunk_count=0,
+        )
+        s.add(src)
+        await s.flush()
+        failed = await enqueue(s, "ingest", source_id=src.id)
+        failed.status = "failed"
+        await s.flush()
+        await enqueue(s, "recrawl", source_id=src.id)  # the admin re-crawled meanwhile
+        failed_id = failed.id
+    r = await client.post(f"/api/admin/jobs/{failed_id}/retry", headers={"X-CSRF-Token": csrf})
+    assert r.status_code == 409, r.text
+
+
+async def test_private_url_source_is_rejected(client: httpx.AsyncClient) -> None:
+    csrf = await login(client)
+    r = await client.post(
+        "/api/admin/sources/url",
+        json={"url": "http://169.254.169.254/latest/meta-data/"},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert r.status_code == 422 and "non-public" in r.text
 
 
 async def test_login_rate_limited(client: httpx.AsyncClient) -> None:

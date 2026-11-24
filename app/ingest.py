@@ -21,7 +21,7 @@ from sqlalchemy import delete, func, select, text
 from app import llm
 from app.chunking import ChunkDraft, chunk_sections, embedding_text
 from app.config import get_settings
-from app.crawl import CrawlError, crawl
+from app.crawl import CrawlBlockedError, CrawlError, crawl
 from app.db import session_scope
 from app.jobs import JobContext, PermanentJobError
 from app.models import Chunk, Source, Upload
@@ -30,6 +30,10 @@ from app.parse import ParsedDoc, UnsupportedFileError, parse_bytes
 log = logging.getLogger(__name__)
 
 INSERT_BATCH = 100
+
+
+class SourceChangedError(RuntimeError):
+    """The source's file was replaced while it was being indexed; index the new one."""
 
 
 @dataclass
@@ -49,6 +53,8 @@ async def _load_documents(source: Source, ctx: JobContext | None) -> list[DocDra
 
         try:
             pages = await crawl(source.uri, max_pages=source.max_pages, on_progress=on_progress)
+        except CrawlBlockedError as exc:
+            raise PermanentJobError(str(exc)) from exc
         except CrawlError as exc:
             raise RuntimeError(str(exc)) from exc  # retryable: sites go down temporarily
         docs = [p.doc for p in pages]
@@ -160,6 +166,8 @@ async def ingest_source(source_id: uuid.UUID, ctx: JobContext | None = None) -> 
         locked = await session.get(Source, source_id, with_for_update=True)
         if locked is None:
             raise PermanentJobError("source was deleted during ingestion")
+        if locked.upload_id != source.upload_id:
+            raise SourceChangedError("a new file was uploaded during ingestion")
         written = await session.scalar(
             select(func.count())
             .select_from(Chunk)

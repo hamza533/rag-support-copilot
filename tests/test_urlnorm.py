@@ -42,3 +42,8 @@ def test_same_site() -> None:
     assert same_site("https://x.io/a", "https://x.io/")
     assert not same_site("https://sub.x.io/a", "https://x.io/")
     assert not same_site("http://x.io/a", "https://x.io/")
+
+
+def test_ipv6_host_keeps_brackets() -> None:
+    assert normalize_url("http://[::1]:8080/a/") == "http://[::1]:8080/a"
+    assert normalize_url("http://[2001:db8::1]/") == "http://[2001:db8::1]/"

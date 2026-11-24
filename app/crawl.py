@@ -6,12 +6,14 @@ Static or server-rendered HTML only (no headless browser, by design).
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
+import socket
 from collections import deque
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
@@ -48,8 +50,15 @@ SKIP_EXTENSIONS = (
 )
 
 
+FETCH_BUDGET_FACTOR = 5  # at most limit × 5 requests per crawl
+
+
 class CrawlError(RuntimeError):
     pass
+
+
+class CrawlBlockedError(CrawlError):
+    """The start URL is not allowed (non-public address); retrying can't help."""
 
 
 @dataclass
@@ -82,12 +91,70 @@ def _is_sitemap(url: str) -> bool:
     return urlsplit(url).path.lower().endswith((".xml", "sitemap", "sitemap.xml"))
 
 
+class BlockedURLError(httpx.HTTPError):
+    """The URL points at a loopback, private, link-local or otherwise non-public address."""
+
+
+class ResponseTooLargeError(httpx.HTTPError):
+    """The response body is larger than CRAWL_MAX_BYTES."""
+
+
+MAX_REDIRECTS = 5
+
+
+async def assert_public_url(url: str) -> None:
+    """Refuse non-public destinations (SSRF): internal services, cloud metadata, localhost.
+
+    Checked before every request, including each redirect hop. Hosts that don't resolve are
+    left to fail on connect. CRAWL_ALLOW_PRIVATE=true turns this off for intranet docs.
+    """
+    if get_settings().crawl_allow_private:
+        return
+    host = (urlsplit(url).hostname or "").split("%")[0]
+    try:
+        addrs = {ipaddress.ip_address(host)}
+    except ValueError:
+        try:
+            infos = await asyncio.to_thread(socket.getaddrinfo, host, None)
+        except (socket.gaierror, UnicodeError):
+            return
+        addrs = {ipaddress.ip_address(str(i[4][0]).split("%")[0]) for i in infos}
+    if any(not a.is_global for a in addrs):
+        raise BlockedURLError(f"refusing to fetch a non-public address: {host}")
+
+
+async def _read_capped(r: httpx.Response, max_bytes: int) -> bytes:
+    declared = r.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > max_bytes:
+        raise ResponseTooLargeError(f"response is larger than {max_bytes} bytes")
+    body = bytearray()
+    async for chunk in r.aiter_bytes():
+        body.extend(chunk)
+        if len(body) > max_bytes:
+            raise ResponseTooLargeError(f"response is larger than {max_bytes} bytes")
+    return bytes(body)
+
+
 async def _fetch(client: httpx.AsyncClient, url: str) -> httpx.Response:
+    """GET with manual redirects (each hop is checked by assert_public_url) and a body cap."""
+    max_bytes = get_settings().crawl_max_bytes
+
     async def call() -> httpx.Response:
-        r = await client.get(url, follow_redirects=True)
-        if r.status_code >= 500 or r.status_code == 429:
-            r.raise_for_status()
-        return r
+        current = url
+        for _ in range(MAX_REDIRECTS + 1):
+            await assert_public_url(current)
+            async with client.stream("GET", current, follow_redirects=False) as r:
+                location = r.headers.get("location")
+                if r.is_redirect and location:
+                    current = urljoin(str(r.url), location)
+                    continue
+                if r.status_code >= 500 or r.status_code == 429:
+                    r.raise_for_status()
+                body = await _read_capped(r, max_bytes)
+                return httpx.Response(
+                    r.status_code, headers=r.headers, content=body, request=r.request
+                )
+        raise httpx.TooManyRedirects(f"more than {MAX_REDIRECTS} redirects")
 
     return await with_retry(call, attempts=3, base=1.0, what="crawl_fetch")
 
@@ -135,6 +202,10 @@ async def crawl(
     )
     try:
         root = normalize_url(start_url)
+        try:
+            await assert_public_url(root)
+        except BlockedURLError as exc:
+            raise CrawlBlockedError(str(exc)) from exc
         robots = await _robots(client, root)
         ua = s.crawl_user_agent
 
@@ -160,11 +231,16 @@ async def crawl(
         pages: list[Page] = []
         stored: set[str] = set()
         fetched = 0
-        while queue and len(pages) < limit:
+        requests = 0
+        # Pages that yield nothing (noindex, duplicates, non-HTML, redirects off-site) don't
+        # count toward `limit`, so bound the requests too.
+        max_fetches = limit * FETCH_BUDGET_FACTOR
+        while queue and len(pages) < limit and requests < max_fetches:
             url = queue.popleft()
             if not robots.can_fetch(ua, url):
                 log.info("robots_disallow", extra={"url": url})
                 continue
+            requests += 1
             try:
                 resp = await _fetch(client, url)
             except httpx.HTTPError as exc:

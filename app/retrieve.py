@@ -128,6 +128,10 @@ async def retrieve(
 
     t0 = time.perf_counter()
     await session.execute(text("SET LOCAL hnsw.ef_search = 100"))
+    # The active-version join filters *after* the HNSW scan; while a source is re-indexed its
+    # inactive rows would crowd out real hits. Iterative scans (pgvector >= 0.8) keep
+    # scanning until LIMIT rows pass the filter, in exact distance order.
+    await session.execute(text("SET LOCAL hnsw.iterative_scan = strict_order"))
     vec_rows = (await session.execute(VECTOR_SQL, {"q": q, "n": n})).all()
     ranked = [[r.id for r in vec_rows]]
     if mode == "hybrid":

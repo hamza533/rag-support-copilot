@@ -32,9 +32,9 @@ def normalize_url(url: str, base: str | None = None) -> str:
     host = (parts.hostname or "").lower().rstrip(".")
     if not host:
         raise InvalidURLError("URL has no host")
-    netloc = host
+    netloc = f"[{host}]" if ":" in host else host  # IPv6 literals keep their brackets
     if parts.port and parts.port != DEFAULT_PORTS[scheme]:
-        netloc = f"{host}:{parts.port}"
+        netloc = f"{netloc}:{parts.port}"
 
     path = parts.path or "/"
     while "//" in path:

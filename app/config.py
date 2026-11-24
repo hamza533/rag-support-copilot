@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     # Crawling / uploads
     crawl_max_pages: int = 200
     crawl_timeout_s: float = 15.0
+    crawl_max_bytes: int = 10_000_000  # per response; larger pages are skipped
+    # Allow crawling loopback/private/link-local addresses (intranet docs). Off: SSRF guard.
+    crawl_allow_private: bool = False
     crawl_user_agent: str = "RagSupportCopilotBot/0.1 (+https://github.com/)"
     max_upload_mb: int = 20
 

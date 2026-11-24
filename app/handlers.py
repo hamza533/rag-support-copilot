@@ -10,7 +10,7 @@ from sqlalchemy import text
 
 from app.config import get_settings
 from app.db import session_scope
-from app.ingest import ingest_source
+from app.ingest import SourceChangedError, ingest_source
 from app.jobs import JobContext, PermanentJobError, handler
 from app.models import Lead
 from app.retry import RETRYABLE_STATUS
@@ -24,7 +24,15 @@ log = logging.getLogger(__name__)
 async def handle_ingest(ctx: JobContext) -> None:
     if ctx.source_id is None:
         raise PermanentJobError("ingest job without a source")
-    await ingest_source(ctx.source_id, ctx)
+    # A file re-uploaded while this job runs would otherwise never be indexed: the one
+    # active job per source is this one. Start over with the new file (bounded).
+    for _ in range(3):
+        try:
+            await ingest_source(ctx.source_id, ctx)
+            return
+        except SourceChangedError:
+            log.info("source_changed_reindexing", extra={"source_id": str(ctx.source_id)})
+    raise RuntimeError("the source kept changing during ingestion")
 
 
 @handler("webhook")

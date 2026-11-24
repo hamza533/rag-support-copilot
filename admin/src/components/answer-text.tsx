@@ -42,7 +42,7 @@ function inline(text: string, keyBase: string): ReactNode[] {
 
 type Block =
   | { kind: "code"; lang: string; text: string }
-  | { kind: "list"; ordered: boolean; items: string[] }
+  | { kind: "list"; ordered: boolean; start: number; items: string[] }
   | { kind: "p"; text: string };
 
 function blocks(src: string): Block[] {
@@ -77,7 +77,7 @@ function blocks(src: string): Block[] {
       const text = item[3] ?? "";
       const last = out[out.length - 1];
       if (last && last.kind === "list" && last.ordered === ordered) last.items.push(text);
-      else out.push({ kind: "list", ordered, items: [text] });
+      else out.push({ kind: "list", ordered, start: Number(item[2] ?? 1) || 1, items: [text] });
       continue;
     }
     if (!line.trim()) flush();
@@ -103,13 +103,16 @@ export function AnswerText({ text }: { text: string }) {
           );
         }
         if (b.kind === "list") {
-          const Tag = b.ordered ? "ol" : "ul";
-          return (
-            <Tag key={i} className={b.ordered ? "list-decimal pl-5" : "list-disc pl-5"}>
-              {b.items.map((it, j) => (
-                <li key={j}>{inline(it, `${i}-${j}`)}</li>
-              ))}
-            </Tag>
+          const items = b.items.map((it, j) => <li key={j}>{inline(it, `${i}-${j}`)}</li>);
+          // Keep the model's numbering ("3." after a code block), like the widget does.
+          return b.ordered ? (
+            <ol key={i} start={b.start} className="list-decimal pl-5">
+              {items}
+            </ol>
+          ) : (
+            <ul key={i} className="list-disc pl-5">
+              {items}
+            </ul>
           );
         }
         return (
