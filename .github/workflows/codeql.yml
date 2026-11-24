@@ -19,6 +19,11 @@ concurrency:
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
+    # Skipped while the repository is private (owner's decision, 2026-11-24): code scanning on a
+    # private repository needs GitHub Advanced Security, and without it the results upload fails
+    # ("Code scanning is not enabled"). It is free on public repositories, so the scan runs again
+    # automatically once the repository is public.
+    if: ${{ github.event.repository.private != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
