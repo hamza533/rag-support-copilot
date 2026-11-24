@@ -37,14 +37,14 @@ const elements = (): El[] => {
   const W = L.widget;
   const src0 = W.strip.src[0];
   return [
-  { key: 'panel', file: 'panel-answer.png', w: W.panel.w, h: W.panel.h, cx: 215, cy: 560, scale: 0.84, rot: -4, dx: -520, dy: 40, radius: 16 },
+  { key: 'panel', file: 'panel-answer.png', w: W.panel.w, h: W.panel.h, cx: 250, cy: 560, scale: 0.82, rot: -4, dx: -520, dy: 40, radius: 16 },
   { key: 'kpi', file: 'kpi-answered.png', w: L.dashboard.kpiAnswered.w, h: L.dashboard.kpiAnswered.h, cx: 1590, cy: 250, scale: 0.95, rot: 3, dx: 500, dy: -120, radius: 18 },
   {
     key: 'source', file: 'strip-answer.png', w: src0.w, h: src0.h,
     crop: { x: src0.x, y: src0.y, stripW: W.strip.strip.w, stripH: W.strip.strip.h },
     cx: 1110, cy: 170, scale: 1.25, rot: 2, dx: 120, dy: -300, radius: 10,
   },
-  { key: 'lead', file: 'lead-form.png', w: L.idk.fields.form.w, h: L.idk.fields.form.h, cx: 690, cy: 900, scale: 0.86, rot: 3, dx: -200, dy: 320, radius: 14 },
+  { key: 'lead', file: 'lead-form.png', w: L.idk.fields.form.w, h: L.idk.fields.form.h, cx: 690, cy: 870, scale: 0.8, rot: 3, dx: -200, dy: 320, radius: 14 },
   { key: 'eval', file: 'eval-card.png', w: L.dashboard.evalCard.w, h: L.dashboard.evalCard.h, cx: 1580, cy: 820, scale: 0.62, rot: -2.5, dx: 460, dy: 280, radius: 18 },
   { key: 'modal', file: 'modal-filled.png', w: L.sources.dialog.w, h: L.sources.dialog.h, cx: 640, cy: 190, scale: 0.4, rot: -3, dx: -300, dy: -260, radius: 14 },
   ];
@@ -70,7 +70,7 @@ export const Outro: React.FC = () => {
   const recede = interpolate(f, [42, 50], [0, 1], clamp);
   const craneT = interpolate(f, [0, 40], [0, 1], { ...clamp, easing: CRANE });
   const pushT = interpolate(f, [40, D], [0, 1], clamp);
-  const camScale = 1.06 - 0.06 * craneT + 0.035 * pushT;
+  const camScale = 1.06 - 0.06 * craneT + 0.015 * pushT; // gentler push: cards stay inside the frame
   const camTilt = 4 * (1 - craneT);
   const sweepX = interpolate(f, [2, 14], [-700, 2020], { ...clamp, easing: Easing.bezier(0.4, 0, 0.6, 1) });
   const sweepOp = interpolate(f, [2, 5, 11, 14], [0, 0.14, 0.14, 0], clamp);

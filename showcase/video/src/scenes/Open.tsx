@@ -5,14 +5,15 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { BlurLine } from './Text';
 import { Backdrop, GEIST, INTER, LAND, Logo, T, clamp } from '../theme';
 
-export const OPEN_DURATION = 105;
+export const OPEN_DURATION = 125;
 
 export const Open: React.FC = () => {
   const f = useCurrentFrame();
   const chip = interpolate(f, [6, 24], [0, 1], { ...clamp, easing: LAND });
   const chipOpacity = interpolate(f, [6, 12], [0, 1], clamp);
-  const tWord = interpolate(f, [16, 52], [0, 1], clamp);
-  const tTag = interpolate(f, [30, 74], [0, 1], clamp);
+  // card windows: 64f each (≈20f per word); the wordmark settles by f76 and holds ≥ 30f (R1)
+  const tWord = interpolate(f, [12, 76], [0, 1], clamp);
+  const tTag = interpolate(f, [34, 98], [0, 1], clamp);
   // the whole lockup drifts up 10px over the shot: keeps the frame alive without a camera move
   const drift = interpolate(f, [0, OPEN_DURATION], [8, -6], clamp);
   return (

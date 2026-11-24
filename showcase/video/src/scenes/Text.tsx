@@ -1,6 +1,7 @@
 // Text pieces: blur-slide word reveal (typography/blur-slide card), the narrative caption and
 // the breathing title card. blur-slide parameters are the card's: words share one progress p
-// for y / blur / opacity, outCubic, ~20f per word, stagger 0.055 (title) / 0.04 (subtitle).
+// for y / blur / opacity, outCubic, each word lands over 0.32 of its line window (≈20f when the
+// window is the card's 64f), stagger 0.055 (title) / 0.04 (subtitle).
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { Backdrop, GEIST, INTER, T, clamp } from '../theme';
@@ -43,7 +44,8 @@ export const BlurLine: React.FC<{
   );
 };
 
-/** Narrative caption: Geist 600 / 54px (effective ≥ 56px cap-to-descender) on a white pill scrim. */
+/** Narrative caption: a lower-third card, Geist 600 / 64px (≈58px ascender-to-descender at 1080p,
+ *  Q11 ≥ 56px), bottom-left so it never covers the widget panel on the right. */
 export const Caption: React.FC<{ text: string; duration: number }> = ({ text, duration }) => {
   const f = useCurrentFrame();
   const inT = interpolate(f, [0, 10], [0, 1], clamp);
@@ -52,11 +54,10 @@ export const Caption: React.FC<{ text: string; duration: number }> = ({ text, du
     <div
       style={{
         position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 64,
+        left: 72,
+        bottom: 60,
         display: 'flex',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         opacity: inT * outT,
         transform: `translateY(${(1 - inT) * 14}px)`,
         filter: `blur(${(1 - inT) * 6}px)`,
@@ -66,7 +67,7 @@ export const Caption: React.FC<{ text: string; duration: number }> = ({ text, du
         style={{
           fontFamily: GEIST,
           fontWeight: 600,
-          fontSize: 54,
+          fontSize: 64,
           lineHeight: 1.15,
           letterSpacing: '-0.015em',
           color: T.ink,
@@ -75,8 +76,8 @@ export const Caption: React.FC<{ text: string; duration: number }> = ({ text, du
           background: 'rgba(255,255,255,.9)',
           border: `1px solid ${T.border}`,
           boxShadow: '0 18px 50px rgba(15,23,42,.16)',
-          maxWidth: 1640,
-          textAlign: 'center',
+          maxWidth: 1180,
+          textAlign: 'left',
         }}
       >
         {text}
@@ -93,11 +94,10 @@ export const TitleCard: React.FC<{ title: string; sub?: string; accent?: string[
   duration,
 }) => {
   const f = useCurrentFrame();
-  // card windows: title 0.06–0.62, subtitle 0.34–0.90 of the 114f reference; here compressed to
-  // finish by ~70% of the card so the full sentence rests before the cut.
-  const span = Math.max(40, duration * 0.72);
-  const tTitle = interpolate(f, [span * 0.0, span * 0.62], [0, 1], clamp);
-  const tSub = interpolate(f, [span * 0.3, span * 0.95], [0, 1], clamp);
+  // card windows: title 64f (≈20f per word), subtitle 60f starting 22f later (overlap = one
+  // sentence, not two beats); the hand-off starts at duration − 14.
+  const tTitle = interpolate(f, [4, 68], [0, 1], clamp);
+  const tSub = interpolate(f, [26, 86], [0, 1], clamp);
   const fadeOut = interpolate(f, [duration - 8, duration], [1, 0], clamp);
   return (
     <AbsoluteFill style={{ opacity: fadeOut }}>

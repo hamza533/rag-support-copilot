@@ -2,13 +2,16 @@
 // Backplate: the page with the panel open and its message list empty. The message list content
 // is a tall real screenshot ("strip"); each message is cut from it at its real slot (layout.json)
 // and animated in place, inside the panel's real message window, with the list scrolling as the
-// real widget does.
-//  - answer (interaction/ai-stream-response): question bubble lands, the answer arrives block by
-//    block (conclusion first, ≥12f hold before the next block), the sources block converges
-//    (18px + 6px blur → 0, bezier(0.2,0.75,0.25,1)), one panel-level completion pulse, ≥15f rest.
+// real widget does. The camera never leaves the 1920px page texture.
+//  - answer (interaction/ai-stream-response): wide establishing hold, push onto the panel, the
+//    question types and lands, the answer arrives block by block (conclusion first, ≥12f hold
+//    before the next block), the sources block converges (18px + 6px blur → 0,
+//    bezier(0.2,0.75,0.25,1)), one panel-level completion pulse, then the camera pushes onto the
+//    citation so "[4]" and the source card read at full size; rest ≥ 35f.
 //  - idk (interaction/input-trigger-moves A): "I don't know" + the lead form converges, the
-//    fields type at human speed, the cursor arcs in with a wrist overshoot and clicks Send:
-//    press + ripple + punch-in 1→1.4 about the click point, hold 20f, ease back; success state.
+//    fields type, the cursor arcs in with a wrist overshoot, hovers (4f lift), clicks Send:
+//    press + ripple + punch-in 1→1.4 about the click point, hold 20f, ease back; the form fades
+//    into the success note; rest ≥ 35f.
 import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import layout from '../../public/layout.json';
@@ -18,24 +21,19 @@ import { Cursor, Ripple, cursorAt } from './Cursor';
 import { TypingMask, typingFrames } from './Typing';
 
 type Box = { x: number; y: number; w: number; h: number };
-type Field = Box & { textW: number; pad: number; text: string };
+type Field = Box & { textW: number; pad: number; text: string; prefix?: number[] };
 type Strip = { strip: { w: number; h: number }; greeting: Box; user: Box; bot: Box; blocks: (Box & { tag: string; cls: string })[]; src: Box[] };
 
 const L = layout as any;
-const W = L.widget as { panel: Box; msgsWin: Box; composer: Box; composerText: Field; strip: Strip };
+const W = L.widget as { panel: Box; msgsWin: Box; composer: Box; composerText: Field; composerFilledH: number; strip: Strip };
 const STREAM = Easing.bezier(0.2, 0.75, 0.25, 1);
-
-export const ANSWER_DURATION = 240;
-export const IDK_DURATION = 270;
+const REST = 36; // true static before the hand-off (R1 / card rest)
+const OUT = 14; // hand-off overlap (Main.tsx OVERLAP)
 
 // A piece of a strip texture shown at its real slot (strip coordinates).
-const Piece: React.FC<{ file: string; strip: Strip; box: Box; style?: React.CSSProperties; pad?: number }> = ({ file, strip, box, style, pad = 0 }) => (
-  <div
-    style={{
-      position: 'absolute', left: box.x - pad, top: box.y - pad, width: box.w + pad * 2, height: box.h + pad * 2, overflow: 'hidden', ...style,
-    }}
-  >
-    <Img src={staticFile(`textures/${file}`)} style={{ position: 'absolute', left: -(box.x - pad), top: -(box.y - pad), width: strip.strip.w, height: strip.strip.h }} />
+const Piece: React.FC<{ file: string; strip: Strip; box: Box; style?: React.CSSProperties }> = ({ file, strip, box, style }) => (
+  <div style={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, overflow: 'hidden', ...style }}>
+    <Img src={staticFile(`textures/${file}`)} style={{ position: 'absolute', left: -box.x, top: -box.y, width: strip.strip.w, height: strip.strip.h }} />
   </div>
 );
 
@@ -44,37 +42,52 @@ const pop = (f: number, at: number) => ({
   o: interpolate(f, [at, at + 4], [0, 1], clamp),
 });
 
-// Composer typing overlay (page coordinates), removed on send.
-// The composer grows upward when the question wraps; `h` is the CSS height of composer-*.png (layout.json composerFilledH).
+// Composer typing overlay (page coordinates), removed on send. It grows upward when the question
+// wraps; `h` is the CSS height of composer-*.png (layout.json composerFilledH).
 const ComposerTyping: React.FC<{ f: number; start: number; send: number; file: string; text: Field; h: number }> = ({ f, start, send, file, text, h }) => {
   if (f < start || f >= send) return null;
   const c = W.composer;
   return (
     <div style={{ position: 'absolute', left: c.x, top: c.y + c.h - h, width: c.w, height: h, overflow: 'hidden', borderRadius: 14 }}>
       <Img src={staticFile(`textures/${file}`)} style={{ width: c.w, height: h, display: 'block' }} />
-      <TypingMask f={f} start={start} text={text.text} field={text} padLeft={text.pad} textWidth={text.textW} prefix={(text as any).prefix} inset={3} caretUntil={send} />
+      <TypingMask
+        f={f} start={start} text={text.text} field={text} padLeft={text.pad} textWidth={text.textW} prefix={text.prefix}
+        inset={3} caretUntil={send} maxLines={h > 60 ? 2 : 1} bleedRight={8}
+      />
     </div>
   );
 };
 
-const panelCam = (zoom: number) => ({ cx: W.panel.x + W.panel.w / 2 - 60, cy: W.panel.y + W.panel.h / 2, zoom });
+// Keep the viewport inside the 1920×1080 page texture.
+const inPage = (cx: number, cy: number, zoom: number) => ({
+  cx: Math.min(Math.max(cx, 960 / zoom), 1920 - 960 / zoom),
+  cy: Math.min(Math.max(cy, 540 / zoom), 1080 - 540 / zoom),
+  zoom,
+});
+const PANEL_CAM = inPage(W.panel.x + W.panel.w / 2, W.panel.y + W.panel.h / 2, 1.5);
+const lerpCam = (a: { cx: number; cy: number; zoom: number }, b: { cx: number; cy: number; zoom: number }, t: number) => ({
+  cx: a.cx + (b.cx - a.cx) * t,
+  cy: a.cy + (b.cy - a.cy) * t,
+  zoom: a.zoom + (b.zoom - a.zoom) * t,
+});
+const CAM_EASE = Easing.bezier(0.33, 0, 0.15, 1);
 
 // ------------------------------------------------------------------------------------ answer
-const A = {
-  type: 34,
-  send: 0,
-  user: 0,
-  blocks: [] as number[],
-  sources: 0,
-  pulse: 0,
-};
-A.send = A.type + typingFrames((W.composerText?.text as string) ?? '') + 4;
-A.user = A.send + 2;
 const answerBlocks = W.strip.blocks.filter((b) => b.cls !== 'sources' && b.cls !== 'actions');
-// conclusion first: block 0, then ≥ 12f hold, then the rest at a tightening cadence
-A.blocks = answerBlocks.map((_, i) => (i === 0 ? A.user + 16 : A.user + 16 + 22 + [0, 12, 23, 33, 42][Math.min(i - 1, 4)]));
-A.sources = (A.blocks[A.blocks.length - 1] ?? A.user + 40) + 18;
-A.pulse = A.sources + 18;
+export const ANSWER_TIMES = (() => {
+  const pushStart = 15; // establishing hold on the sharp page first
+  const type = pushStart + 30;
+  const send = type + typingFrames(W.composerText?.text) + 4;
+  const user = send + 2;
+  const blocks = answerBlocks.map((_, i) => (i === 0 ? user + 16 : user + 16 + 22 + [0, 12, 23, 33, 42][Math.min(i - 1, 4)]));
+  const sources = (blocks[blocks.length - 1] ?? user + 40) + 18;
+  const pulse = sources + 14;
+  const cite = pulse + 10; // push onto the citation
+  const end = cite + 26 + REST + OUT;
+  return { pushStart, type, send, user, blocks, sources, pulse, cite, end };
+})();
+const A = ANSWER_TIMES;
+export const ANSWER_DURATION = A.end;
 
 export const AnswerShot: React.FC = () => {
   const f = useCurrentFrame();
@@ -85,34 +98,39 @@ export const AnswerShot: React.FC = () => {
   const tail = srcBlock && actions ? { x: srcBlock.x, y: srcBlock.y, w: srcBlock.w, h: actions.y + actions.h - srcBlock.y } : null;
 
   // revealed height of the answer bubble: continuous, eased per block
-  let revealBottom = bot.y; // strip y
+  let revealBottom = bot.y;
   answerBlocks.forEach((b, i) => {
     const p = interpolate(f, [A.blocks[i], A.blocks[i] + 10], [0, 1], { ...clamp, easing: EASE });
     const prev = i === 0 ? bot.y : answerBlocks[i - 1].y + answerBlocks[i - 1].h;
-    const end = b.y + b.h + (i === 0 ? 0 : 0);
-    if (p > 0) revealBottom = Math.max(revealBottom, prev + (end - prev) * p);
+    if (p > 0) revealBottom = Math.max(revealBottom, prev + (b.y + b.h - prev) * p);
   });
-  if (f >= A.blocks[0]) revealBottom = Math.max(revealBottom, answerBlocks[0].y + 2); // top padding
   const srcT = interpolate(f, [A.sources, A.sources + 12], [0, 1], { ...clamp, easing: STREAM });
   const fullBottom = bot.y + bot.h;
   const shownBottom = f >= A.sources ? fullBottom : Math.min(fullBottom, revealBottom + 12);
 
   // the list follows the newest content, like the real widget
   const contentBottom = f < A.user ? S.greeting.y + S.greeting.h : f < A.blocks[0] ? S.user.y + S.user.h : shownBottom;
-  const target = Math.max(0, contentBottom + 18 - W.msgsWin.h);
-  const scroll = target; // contentBottom is already continuous
+  const scroll = Math.max(0, contentBottom + 18 - W.msgsWin.h);
+
+  // camera: wide hold → panel → citation close-up (source card + the "[4]" line above it)
+  const src = S.src[0];
+  const lastBlock = answerBlocks[answerBlocks.length - 1];
+  const finalScroll = Math.max(0, fullBottom + 18 - W.msgsWin.h);
+  const citeTop = W.msgsWin.y + (lastBlock?.y ?? src.y) - finalScroll;
+  const citeBottom = W.msgsWin.y + src.y + src.h - finalScroll;
+  const CITE_CAM = inPage(W.msgsWin.x + src.x + src.w / 2, (citeTop + citeBottom) / 2 + 10, 2.3);
+  const WIDE = { cx: 960, cy: 540, zoom: 1 };
+  const toPanel = interpolate(f, [A.pushStart, A.pushStart + 40], [0, 1], { ...clamp, easing: CAM_EASE });
+  const toCite = interpolate(f, [A.cite, A.cite + 26], [0, 1], { ...clamp, easing: CAM_EASE });
+  const cam = toCite > 0 ? lerpCam(PANEL_CAM, CITE_CAM, toCite) : lerpCam(WIDE, PANEL_CAM, toPanel);
 
   const u = pop(f, A.user);
   const pulse = interpolate(f, [A.pulse, A.pulse + 5, A.pulse + 10], [0, 1, 0], clamp);
-  const push = interpolate(f, [0, 40], [0, 1], { ...clamp, easing: Easing.bezier(0.33, 0, 0.15, 1) });
-  const wide = { cx: 960, cy: 540, zoom: 1 };
-  const close = panelCam(1.5);
-  const cam = { cx: wide.cx + (close.cx - wide.cx) * push, cy: wide.cy + (close.cy - wide.cy) * push, zoom: 1 + 0.5 * push };
 
   return (
     <AbsoluteFill>
       <PageCam src="textures/widget-backplate.png" pageH={1080} keys={[{ frame: 0, ...cam }]} ease={(t) => t}>
-        <ComposerTyping f={f} start={A.type} send={A.send} file="composer-question.png" text={W.composerText} h={(L.widget.composerFilledH as number) ?? 70} />
+        <ComposerTyping f={f} start={A.type} send={A.send} file="composer-question.png" text={W.composerText} h={W.composerFilledH ?? 70} />
         <div style={{ position: 'absolute', left: W.msgsWin.x, top: W.msgsWin.y, width: W.msgsWin.w, height: W.msgsWin.h, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 0, top: -scroll, width: S.strip.w, height: S.strip.h }}>
             <Piece file="strip-answer.png" strip={S} box={S.greeting} />
@@ -126,12 +144,7 @@ export const AnswerShot: React.FC = () => {
               <>
                 {/* cover the (already revealed) tail until the converging copy has landed */}
                 {srcT < 1 ? <div style={{ position: 'absolute', left: tail.x - 2, top: tail.y - 2, width: tail.w + 4, height: tail.h + 4, background: '#F8FAFC' }} /> : null}
-                <Piece
-                  file="strip-answer.png"
-                  strip={S}
-                  box={tail}
-                  style={{ opacity: srcT, transform: `translateY(${18 * (1 - srcT)}px)`, filter: `blur(${6 * (1 - srcT)}px)` }}
-                />
+                <Piece file="strip-answer.png" strip={S} box={tail} style={{ opacity: srcT, transform: `translateY(${18 * (1 - srcT)}px)`, filter: `blur(${6 * (1 - srcT)}px)` }} />
               </>
             ) : null}
           </div>
@@ -153,20 +166,27 @@ export const AnswerShot: React.FC = () => {
 // ------------------------------------------------------------------------------------ I don't know
 const I = L.idk as {
   composerText: Field;
+  composerFilledH: number;
   empty: Strip;
   filled: Strip;
   success: Strip & { success: Box };
   fields: { form: Box; name: Field; email: Field; question: Box; submit: Box };
 };
-const K = { type: 8, send: 0, user: 0, idk: 0, form: 0, name: 0, email: 0, cursor: 0, click: 0 };
-K.send = K.type + typingFrames(I.composerText?.text) + 4;
-K.user = K.send + 2;
-K.idk = K.user + 16;
-K.form = K.idk + 20;
-K.name = K.form + 22;
-K.email = K.name + typingFrames(I.fields.name?.text) + 8;
-K.cursor = K.email + typingFrames(I.fields.email?.text) - 6;
-K.click = K.cursor + 36;
+export const IDK_TIMES = (() => {
+  const type = 8;
+  const send = type + typingFrames(I.composerText?.text) + 4;
+  const user = send + 2;
+  const idk = user + 16;
+  const form = idk + 20;
+  const name = form + 22;
+  const email = name + typingFrames(I.fields.name?.text) + 8;
+  const cursor = email + typingFrames(I.fields.email?.text) - 6;
+  const click = cursor + 36;
+  const end = click + 50 + REST + OUT; // punch-in 12 + hold 20 + back 18
+  return { type, send, user, idk, form, name, email, cursor, click, end };
+})();
+const K = IDK_TIMES;
+export const IDK_DURATION = K.end;
 
 export const IdkShot: React.FC = () => {
   const f = useCurrentFrame();
@@ -175,8 +195,7 @@ export const IdkShot: React.FC = () => {
   const u = pop(f, K.user);
   const idkP = interpolate(f, [K.idk, K.idk + 10], [0, 1], { ...clamp, easing: EASE });
   const formT = interpolate(f, [K.form, K.form + 12], [0, 1], { ...clamp, easing: STREAM });
-  const done = f >= K.click + 6;
-  const successT = interpolate(f, [K.click + 6, K.click + 14], [0, 1], clamp);
+  const swap = interpolate(f, [K.click + 6, K.click + 14], [0, 1], clamp); // form → success note
 
   // scroll so the newest thing (bubble, then the whole form) is in view
   const want = (bottom: number) => Math.max(0, bottom + 18 - W.msgsWin.h);
@@ -193,62 +212,65 @@ export const IdkShot: React.FC = () => {
   const scroll = scrollAt(f);
 
   // Send button in page coordinates; the punch-in pivot is frozen at the click
-  const sendAt = (sc: number) => ({ x: W.msgsWin.x + I.fields.submit.x + I.fields.submit.w / 2, y: W.msgsWin.y + I.fields.submit.y + I.fields.submit.h / 2 - sc });
-  const sendPage = sendAt(Math.min(scroll, scrollAt(K.click)));
-  const clickPage = sendAt(scrollAt(K.click));
-  const cam = panelCam(1.5);
-  const toScreen = (p: { x: number; y: number }) => ({ x: 960 + (p.x - cam.cx) * cam.zoom, y: 540 + (p.y - cam.cy) * cam.zoom });
-  const clickScreen = toScreen(clickPage);
+  const sub = I.fields.submit;
+  const clickPage = { x: W.msgsWin.x + sub.x + sub.w / 2, y: W.msgsWin.y + sub.y + sub.h / 2 - scrollAt(K.click) };
+  const cam = PANEL_CAM;
+  const clickScreen = { x: 960 + (clickPage.x - cam.cx) * cam.zoom, y: 540 + (clickPage.y - cam.cy) * cam.zoom };
   // punch-in about the click point: 1→1.4 (12f out-cubic), hold 20f, 18f back (inOut-cubic)
   const punch =
     f < K.click + 32
       ? interpolate(f, [K.click, K.click + 12], [1, 1.4], { ...clamp, easing: Easing.out(Easing.cubic) })
       : interpolate(f, [K.click + 32, K.click + 50], [1.4, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const hover = interpolate(f, [K.click - 6, K.click - 2], [0, 1], clamp);
   const press = interpolate(f, [K.click, K.click + 2, K.click + 6], [1, 0.94, 1], clamp);
   const dip = interpolate(f, [K.click, K.click + 2, K.click + 6], [0, 3, 0], clamp);
   const cursorFrom = { x: clickPage.x - 340, y: clickPage.y + 260 };
   const cur = f >= K.cursor ? cursorAt(f, cursorFrom, clickPage, K.cursor) : null;
   const cursorOp = interpolate(f, [K.cursor, K.cursor + 6], [0, 1], clamp);
-  const hover = interpolate(f, [K.cursor + 30, K.cursor + 34], [0, 1], clamp);
 
-  const formFile = f >= K.name ? 'strip-idk-filled.png' : 'strip-idk-empty.png';
-  const formStrip = f >= K.name ? I.filled : E;
+  const typed = f >= K.name;
+  const formFile = typed ? 'strip-idk-filled.png' : 'strip-idk-empty.png';
+  const formStrip = typed ? I.filled : E;
 
   return (
     <AbsoluteFill style={{ transform: `scale(${punch})`, transformOrigin: `${clickScreen.x}px ${clickScreen.y}px` }}>
       <PageCam src="textures/widget-backplate.png" pageH={1080} keys={[{ frame: 0, ...cam }]}>
-        <ComposerTyping f={f} start={K.type} send={K.send} file="composer-idk.png" text={I.composerText} h={(L.idk.composerFilledH as number) ?? 51} />
+        <ComposerTyping f={f} start={K.type} send={K.send} file="composer-idk.png" text={I.composerText} h={I.composerFilledH ?? 51} />
         <div style={{ position: 'absolute', left: W.msgsWin.x, top: W.msgsWin.y, width: W.msgsWin.w, height: W.msgsWin.h, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 0, top: -scroll, width: E.strip.w, height: E.strip.h }}>
             <Piece file="strip-idk-empty.png" strip={E} box={E.greeting} />
             {f >= K.user ? (
               <Piece file="strip-idk-empty.png" strip={E} box={E.user} style={{ opacity: u.o, transform: `scale(${0.86 + 0.14 * u.t})`, transformOrigin: '100% 100%' }} />
             ) : null}
-            {f >= K.idk ? (
-              <Piece file="strip-idk-empty.png" strip={E} box={E.bot} style={{ clipPath: `inset(0 0 ${E.bot.h * (1 - idkP)}px 0 round 14px)` }} />
-            ) : null}
-            {f >= K.form && !done ? (
-              <div style={{ position: 'absolute', left: 0, top: 0, opacity: formT, transform: `translateY(${18 * (1 - formT)}px)`, filter: `blur(${6 * (1 - formT)}px)` }}>
+            {f >= K.idk ? <Piece file="strip-idk-empty.png" strip={E} box={E.bot} style={{ clipPath: `inset(0 0 ${E.bot.h * (1 - idkP)}px 0 round 14px)` }} /> : null}
+            {f >= K.form && swap < 1 ? (
+              <div style={{ position: 'absolute', left: 0, top: 0, opacity: formT * (1 - swap), transform: `translateY(${18 * (1 - formT)}px)`, filter: `blur(${6 * (1 - formT)}px)` }}>
                 <Piece file={formFile} strip={formStrip} box={fm} />
-                {f >= K.name ? (
-                  <TypingMask f={f} start={K.name} text={I.fields.name.text} field={I.fields.name} padLeft={I.fields.name.pad} textWidth={I.fields.name.textW} prefix={(I.fields.name as any).prefix} caretUntil={K.email} />
+                {typed ? (
+                  <TypingMask f={f} start={K.name} text={I.fields.name.text} field={I.fields.name} padLeft={I.fields.name.pad} textWidth={I.fields.name.textW} prefix={I.fields.name.prefix} caretUntil={K.email} maxLines={1} />
                 ) : null}
-                {f >= K.name && f < K.email ? (
+                {typed && f < K.email ? (
                   // email not typed yet: hide the whole filled value
                   <div style={{ position: 'absolute', left: I.fields.email.x + 2, top: I.fields.email.y + 2, width: I.fields.email.w - 4, height: I.fields.email.h - 4, background: '#fff' }} />
                 ) : null}
                 {f >= K.email ? (
-                  <TypingMask f={f} start={K.email} text={I.fields.email.text} field={I.fields.email} padLeft={I.fields.email.pad} textWidth={I.fields.email.textW} prefix={(I.fields.email as any).prefix} />
+                  <TypingMask f={f} start={K.email} text={I.fields.email.text} field={I.fields.email} padLeft={I.fields.email.pad} textWidth={I.fields.email.textW} prefix={I.fields.email.prefix} caretUntil={K.click} maxLines={1} />
                 ) : null}
-                {/* pressed Send button */}
-                {f >= K.click && f < K.click + 8 ? (
-                  <div style={{ position: 'absolute', left: I.fields.submit.x, top: I.fields.submit.y, width: I.fields.submit.w, height: I.fields.submit.h, borderRadius: 8, overflow: 'hidden', transform: `scale(${press})`, filter: `brightness(${1 - 0.12 * hover})` }}>
-                    <Img src={staticFile('textures/strip-idk-filled.png')} style={{ position: 'absolute', left: -I.fields.submit.x, top: -I.fields.submit.y, width: I.filled.strip.w, height: I.filled.strip.h }} />
+                {/* Send button: 4f hover lift, then the press */}
+                {f >= K.click - 6 && f < K.click + 10 ? (
+                  <div
+                    style={{
+                      position: 'absolute', left: sub.x, top: sub.y, width: sub.w, height: sub.h, borderRadius: 8, overflow: 'hidden',
+                      transform: `scale(${(1 + 0.05 * hover) * press})`, filter: `brightness(${1 + 0.14 * hover})`,
+                      boxShadow: `0 ${4 * hover}px ${12 * hover}px rgba(79,70,229,${0.35 * hover})`,
+                    }}
+                  >
+                    <Img src={staticFile('textures/strip-idk-filled.png')} style={{ position: 'absolute', left: -sub.x, top: -sub.y, width: I.filled.strip.w, height: I.filled.strip.h }} />
                   </div>
                 ) : null}
               </div>
             ) : null}
-            {done ? <Piece file="strip-idk-success.png" strip={I.success} box={I.success.success} style={{ opacity: successT }} /> : null}
+            {swap > 0 ? <Piece file="strip-idk-success.png" strip={I.success} box={I.success.success} style={{ opacity: swap }} /> : null}
           </div>
         </div>
         <Ripple f={f} at={K.click} x={clickPage.x} y={clickPage.y} size={0.45} />
@@ -261,6 +283,3 @@ export const IdkShot: React.FC = () => {
     </AbsoluteFill>
   );
 };
-
-export const IDK_TIMES = K;
-export const ANSWER_TIMES = A;

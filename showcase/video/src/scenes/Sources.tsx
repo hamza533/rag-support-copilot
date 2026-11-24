@@ -4,12 +4,13 @@
 // library card for a dialog morph) — SPEC §4; verified with stills.
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
+// (the dialog overlay is the admin's own bg-black/50, drawn here; no screenshot of it)
 import layout from '../../public/layout.json';
 import { PageCam } from '../lib/PageCam';
 import { LAND, T, clamp } from '../theme';
 import { TypingMask, typingFrames } from './Typing';
 
-export const SOURCES_DURATION = 140;
+export const SOURCES_DURATION = 170;
 
 const S = (layout as any).sources as {
   button: { x: number; y: number; w: number; h: number };
@@ -47,8 +48,8 @@ export const Sources: React.FC = () => {
   return (
     <AbsoluteFill>
       <PageCam src="textures/sources-backplate.png" pageH={1080} keys={cam}>
-        {/* the page under the dialog overlay, as the real app dims it */}
-        <Img src={staticFile('textures/sources-dim.png')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, opacity: dim }} />
+        {/* the dialog overlay, as the real app draws it (shadcn Dialog: bg-black/50) */}
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, background: 'rgba(0,0,0,0.5)', opacity: dim }} />
         {/* pressed button */}
         {f < OPEN + 8 ? (
           <div style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: 8, overflow: 'hidden', transform: `scale(${press})` }}>

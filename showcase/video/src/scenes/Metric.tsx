@@ -7,7 +7,7 @@ import React from 'react';
 import { AbsoluteFill, Easing, interpolate, interpolateColors, useCurrentFrame } from 'remotion';
 import { Backdrop, GEIST, INTER, T, clamp } from '../theme';
 
-export const METRIC_DURATION = 150;
+export const METRIC_DURATION = 165; // chips settle ≈ f98, then ≥ 45f true static + 14f hand-off
 export const DIGITS = [1, 0, 0];
 export const lockFrame = (i: number) => 20 + i * 7 + 22; // 42, 49, 56
 
@@ -67,7 +67,8 @@ const Reel: React.FC<{ f: number; i: number; color: string }> = ({ f, i, color }
   );
 };
 
-const CHIPS = ['Faithfulness 1.00', '10 / 10 off-topic questions declined', '3 / 3 injection probes ignored'];
+// hybrid setup, eval/results.json: faithfulness 0.99583, citation validity 1.0, 10/10, 3/3
+const CHIPS = ['Faithfulness 0.996', '10 / 10 off-topic questions declined', '3 / 3 injection probes ignored'];
 
 export const Metric: React.FC = () => {
   const f = useCurrentFrame();
@@ -81,7 +82,7 @@ export const Metric: React.FC = () => {
       <Backdrop />
       <div
         style={{
-          position: 'absolute', top: 150, left: 0, right: 0, textAlign: 'center',
+          position: 'absolute', top: 210, left: 0, right: 0, textAlign: 'center',
           fontFamily: GEIST, fontWeight: 600, fontSize: 36, letterSpacing: '0.14em', textTransform: 'uppercase',
           color: T.primary, opacity: eyebrow,
         }}
@@ -90,7 +91,7 @@ export const Metric: React.FC = () => {
       </div>
       <div
         style={{
-          position: 'absolute', left: 0, top: 240, width: 1920, display: 'flex', justifyContent: 'center',
+          position: 'absolute', left: 0, top: 300, width: 1920, display: 'flex', justifyContent: 'center',
           transform: `scale(${pulse})`, transformOrigin: `960px ${ROW / 2}px`,
         }}
       >
@@ -99,12 +100,12 @@ export const Metric: React.FC = () => {
         ))}
         <div style={{ ...glyph, color: ink, paddingLeft: 6 }}>%</div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 560, textAlign: 'center', opacity: label, transform: `translateY(${(1 - label) * 16}px)` }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 620, textAlign: 'center', opacity: label, transform: `translateY(${(1 - label) * 16}px)` }}>
         <div style={{ fontFamily: GEIST, fontWeight: 700, fontSize: 64, letterSpacing: '-0.025em', color: T.ink }}>
           of citations point to a real source
         </div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 720, display: 'flex', justifyContent: 'center', gap: 22 }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 780, display: 'flex', justifyContent: 'center', gap: 22 }}>
         {CHIPS.map((c, i) => {
           const t = interpolate(f, [L + 16 + i * 6, L + 30 + i * 6], [0, 1], { ...clamp, easing: Easing.bezier(0, 0, 0.2, 1) });
           return (

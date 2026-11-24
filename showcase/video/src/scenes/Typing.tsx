@@ -1,12 +1,12 @@
 // Typing reveal over a real screenshot: the "filled" texture is shown, and the not-yet-typed text
 // is covered with the field's own background colour, line by line; a caret rides the edge.
-// Speed follows R3 (human pace, ~25 characters per second). `prefix` (measured in the browser
+// Speed follows R3: a quick but human typist, ~18 characters per second. `prefix` (measured in the browser
 // with the field's font) gives the width after each character, so no glyph is cut in half.
 import React from 'react';
 import { interpolate } from 'remotion';
 import { T, clamp } from '../theme';
 
-export const CHARS_PER_FRAME = 25 / 30;
+export const CHARS_PER_FRAME = 18 / 30;
 export const typingFrames = (text?: string) => Math.ceil((text?.length ?? 0) / CHARS_PER_FRAME);
 
 type Line = { start: number; end: number }; // character range [start, end)
@@ -44,13 +44,17 @@ export const TypingMask: React.FC<{
   caret?: string;
   inset?: number; // keep the field border visible
   caretUntil?: number; // hide the caret once focus moves on
-}> = ({ f, start, text, field, padLeft, textWidth, prefix, bg = '#ffffff', caret = T.primary, inset = 2, caretUntil = Infinity }) => {
+  maxLines?: number; // how many lines the real field shows (the screenshot is the truth)
+  bleedRight?: number; // borderless fields (the composer textarea): cover text that overflows the box
+}> = ({ f, start, text, field, padLeft, textWidth, prefix, bg = '#ffffff', caret = T.primary, inset = 2, caretUntil = Infinity, maxLines = 4, bleedRight = -inset }) => {
   const dur = typingFrames(text);
   // per-character steps, not a smooth wipe: typing is discrete
   const chars = Math.floor(interpolate(f, [start, start + dur], [0, text.length], clamp));
   const widths = prefix ?? Array.from({ length: text.length + 1 }, (_, i) => (textWidth * i) / Math.max(1, text.length));
   const avail = field.w - padLeft - inset;
-  const lines = wrap(text, widths, avail);
+  const wrapped = wrap(text, widths, avail);
+  // never more lines than the field really has: fold the rest into the last line
+  const lines = wrapped.length > maxLines ? [...wrapped.slice(0, maxLines - 1), { start: wrapped[maxLines - 1].start, end: text.length }] : wrapped;
   const lineH = (field.h - inset * 2) / lines.length;
   const blinkOn = f < caretUntil && (f < start + dur + 2 || Math.floor((f - start - dur) / 8) % 2 === 0);
   return (
@@ -62,7 +66,7 @@ export const TypingMask: React.FC<{
         const isCaretLine = chars >= ln.start && (chars < ln.end || i === lines.length - 1);
         return (
           <React.Fragment key={i}>
-            <div style={{ position: 'absolute', left: field.x + edge, top, width: Math.max(0, field.w - edge - inset), height: lineH, background: bg }} />
+            <div style={{ position: 'absolute', left: field.x + edge, top, width: Math.max(0, field.w - edge + bleedRight), height: lineH, background: bg }} />
             {blinkOn && isCaretLine ? (
               <div style={{ position: 'absolute', left: field.x + edge + 1, top: top + lineH * 0.18, width: 2, height: lineH * 0.64, background: caret }} />
             ) : null}

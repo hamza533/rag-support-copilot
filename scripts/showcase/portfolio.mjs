@@ -106,7 +106,7 @@ const slides = [
         <p class="sub" style="font-size:29px;margin-top:28px">Answers from your docs with verified citations, says “I don't know” instead of guessing, and comes with measured accuracy.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:44px">
           <span class="chip"><span class="dot"></span>100% valid citations</span>
-          <span class="chip"><span class="dot"></span>Faithfulness 1.00</span>
+          <span class="chip"><span class="dot"></span>Faithfulness 0.996</span>
           <span class="chip"><span class="dot"></span>10/10 off-topic declined</span>
         </div></div>
       ${frame({ name: "overview", crop: [0, 0, 1440, 900], x: 930, y: 150, w: 1100 })}
@@ -175,7 +175,7 @@ const slides = [
     })}
       <div style="position:absolute;left:96px;right:96px;top:520px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
         ${[
-          ["1.00", "Faithfulness", "answers stick to the cited text"],
+          ["0.996", "Faithfulness", "answers stick to the cited text"],
           ["100%", "Citation validity", "every [n] points at a real source"],
           ["10 / 10", "Off-topic declined", "says “I don't know” instead of guessing"],
           ["3 / 3", "Injection probes", "planted instructions in docs ignored"],

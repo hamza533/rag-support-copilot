@@ -2,14 +2,15 @@
 // one camera move of 100f with Easing.out(quad) where focus point and scale share one progress,
 // then a true static ≥ 30f. Each card row pulses once as it enters the view, solved per frame from
 // the camera (not a fixed interval). Adaptation (SPEC §4): the close-up is the top KPI row, so rows
-// enter from the bottom edge; on white cards the pulse is a light ink deepening (0 → 0.08 → 0).
+// enter from the bottom edge; the close-up is the whole KPI row at 1.52 (not 3.2: four cards must
+// fit); on white cards the pulse is an ink deepening 0 → 0.15 → 0; the move ends at zoom 1.0.
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import layout from '../../public/layout.json';
 import { PageCam } from '../lib/PageCam';
 import { T, clamp } from '../theme';
 
-export const DASHBOARD_DURATION = 160;
+export const DASHBOARD_DURATION = 175; // move ends f120 → 41f true static before the hand-off
 const HOLD = 20;
 const MOVE_END = 120;
 const ease = Easing.out(Easing.quad);
@@ -19,7 +20,8 @@ const K = D.kpiAnswered;
 // close-up on the whole KPI row (all four headline numbers), not one card
 const row = D.cards.filter((c) => c.y === K.y);
 const F0 = { x: (Math.min(...row.map((c) => c.x)) + Math.max(...row.map((c) => c.x + c.w))) / 2, y: K.y + K.h / 2, zoom: 1.52 };
-const F1 = { x: 960, y: D.pageH / 2, zoom: Math.min(1, 1080 / (D.pageH + 40)) };
+// full-bleed at zoom 1.0 (page edges never show); the page is 1920 wide, a little taller than 1080
+const F1 = { x: 960, y: Math.min(D.pageH / 2, D.pageH - 540), zoom: 1 };
 
 const camAt = (f: number) => {
   const p = ease(Math.min(1, Math.max(0, (f - HOLD) / (MOVE_END - HOLD))));
@@ -53,7 +55,7 @@ export const Dashboard: React.FC = () => {
           const t = TRIGGERS[i];
           // rows already in view at the start (the hero row) do not pulse
           if (t <= HOLD) return null;
-          const op = interpolate(f, [t, t + 4, t + 22], [0, 0.08, 0], clamp);
+          const op = interpolate(f, [t, t + 4, t + 22], [0, 0.15, 0], clamp);
           if (op <= 0.001) return null;
           return row.map((c, j) => (
             <div key={`${i}-${j}`} style={{ position: 'absolute', left: c.x, top: c.y, width: c.w, height: c.h, borderRadius: 16, background: T.ink, opacity: op }} />

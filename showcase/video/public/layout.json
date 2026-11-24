@@ -12,7 +12,7 @@
     }
   ],
   "dashboard": {
-    "pageH": 1212,
+    "pageH": 1163,
     "cards": [
       {
         "text": "Questions this period",
@@ -68,7 +68,7 @@
         "x": 472,
         "y": 948,
         "w": 1216,
-        "h": 233
+        "h": 184
       }
     ],
     "kpiAnswered": {

@@ -17,7 +17,7 @@ import layout from '../public/layout.json';
 // fades over the overlap while the incoming one starts 2f later and pulls focus 8px→0.
 export const OVERLAP = 14;
 
-const TITLE_DURATION = 60;
+const TITLE_DURATION = 108; // blur-slide windows need ~90f; the hand-off starts at 94
 const durations = {
   open: OPEN_DURATION,
   answer: ANSWER_DURATION,
@@ -58,7 +58,7 @@ const Fx: React.FC<{ duration: number; first?: boolean; last?: boolean; children
 const SCENES: Record<ShotId, React.FC> = {
   open: Open,
   answer: AnswerShot,
-  title1: () => <TitleCard title="Not in the docs?" sub="It says so, and takes a message." duration={TITLE_DURATION} />,
+  title1: () => <TitleCard title="No made-up answers." duration={TITLE_DURATION} />,
   idk: IdkShot,
   dashboard: Dashboard,
   sources: Sources,
@@ -68,14 +68,15 @@ const SCENES: Record<ShotId, React.FC> = {
 };
 
 export const CAPTIONS: { shot: ShotId; from: number; to: number; text: string }[] = [
-  { shot: 'answer', from: A.send + 4, to: ANSWER_DURATION - 12, text: 'Every answer cites the exact page it came from.' },
-  { shot: 'idk', from: K.send + 4, to: IDK_DURATION - 12, text: 'No guessing: it says “I don’t know” and captures the lead.' },
-  { shot: 'dashboard', from: 14, to: DASHBOARD_DURATION - 12, text: 'See answer quality, speed and documentation gaps.' },
-  { shot: 'sources', from: 14, to: SOURCES_DURATION - 12, text: 'Point it at a docs site, or upload PDFs.' },
+  { shot: 'answer', from: A.send + 4, to: ANSWER_DURATION - 12, text: 'Every answer cites its source.' },
+  { shot: 'idk', from: K.send + 4, to: IDK_DURATION - 12, text: 'It says “I don’t know” and takes a message.' },
+  // ends before the static so the documentation-gaps table is visible uncovered
+  { shot: 'dashboard', from: 14, to: 116, text: 'See answer quality, speed and documentation gaps.' },
+  { shot: 'sources', from: 14, to: SOURCES_DURATION - 12, text: 'Add a docs site or upload PDFs.' },
 ];
 
-// Measured AAC priming lag of the Remotion → mp4 path is ~1.3f (aesthetic-rules S5); pull every
-// cue 1 frame earlier.
+// Output lag: not measured for this pipeline. The skill's measurement for the same Remotion → AAC
+// path is ~1.3f (aesthetic-rules S5), so every cue is pulled 1 frame earlier.
 const LAT = 1;
 const sources = (layout as any).sources;
 const idk = (layout as any).idk;
@@ -115,7 +116,7 @@ export const SFX: Sfx[] = [
   })),
   { at: s('metric', lockFrame(DIGITS.length - 1) + 1), src: 'bass-hit-short', volume: 0.34, note: 'value confirmed' },
   { at: s('outro', -24), src: 'riser-cine', volume: 0.34, dur: 70, note: 'riser into the group photo' },
-  { at: s('outro', 44), src: 'impact-deep-whoosh', volume: 0.55, note: 'wordmark stamp (SFX peak)' },
+  { at: s('outro', 44), src: 'impact-deep-whoosh', volume: 0.55, dur: OUTRO_DURATION - 44, note: 'wordmark stamp (SFX peak), tail decays to the end' },
   { at: s('outro', 62), src: 'sparkle', volume: 0.32, dur: 90, note: 'rule draws' },
 ];
 
