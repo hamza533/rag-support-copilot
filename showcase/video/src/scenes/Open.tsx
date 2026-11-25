@@ -34,7 +34,7 @@ export const Open: React.FC = () => {
         </div>
         <div style={{ marginTop: 44 }}>
           <BlurLine
-            text="The support bot that shows its sources."
+            text="Answers from your own help content."
             t={tTag}
             gap={0.04}
             dy={26}

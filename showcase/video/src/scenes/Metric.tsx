@@ -68,7 +68,8 @@ const Reel: React.FC<{ f: number; i: number; color: string }> = ({ f, i, color }
 };
 
 // hybrid setup, eval/results.json: faithfulness 0.99583, citation validity 1.0, 10/10, 3/3
-const CHIPS = ['Faithfulness 0.996', '10 / 10 off-topic questions declined', '3 / 3 injection probes ignored'];
+// eval/results.json (hybrid): citation validity 1.0, 10/10 unanswerable questions declined
+const CHIPS = ['Said “I don’t know” to 10 of 10 questions it couldn’t answer'];
 
 export const Metric: React.FC = () => {
   const f = useCurrentFrame();
@@ -87,7 +88,7 @@ export const Metric: React.FC = () => {
           color: T.primary, opacity: eyebrow,
         }}
       >
-        Measured on 60 test questions
+        In our testing
       </div>
       <div
         style={{
@@ -102,7 +103,7 @@ export const Metric: React.FC = () => {
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 620, textAlign: 'center', opacity: label, transform: `translateY(${(1 - label) * 16}px)` }}>
         <div style={{ fontFamily: GEIST, fontWeight: 700, fontSize: 64, letterSpacing: '-0.025em', color: T.ink }}>
-          of citations point to a real source
+          of the sources it cited were real
         </div>
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 780, display: 'flex', justifyContent: 'center', gap: 22 }}>

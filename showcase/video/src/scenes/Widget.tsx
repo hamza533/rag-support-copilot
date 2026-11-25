@@ -74,13 +74,16 @@ const CAM_EASE = Easing.bezier(0.33, 0, 0.15, 1);
 
 // ------------------------------------------------------------------------------------ answer
 const answerBlocks = W.strip.blocks.filter((b) => b.cls !== 'sources' && b.cls !== 'actions');
+// a block reveals over ~1 frame per 4px of height (a long paragraph streams in line by line)
+const revealFrames = (h: number) => Math.max(10, Math.round(h / 4));
 export const ANSWER_TIMES = (() => {
   const pushStart = 15; // establishing hold on the sharp page first
   const type = pushStart + 30;
   const send = type + typingFrames(W.composerText?.text) + 4;
   const user = send + 2;
   const blocks = answerBlocks.map((_, i) => (i === 0 ? user + 16 : user + 16 + 22 + [0, 12, 23, 33, 42][Math.min(i - 1, 4)]));
-  const sources = (blocks[blocks.length - 1] ?? user + 40) + 18;
+  const lastBlock = answerBlocks.length - 1;
+  const sources = (blocks[lastBlock] ?? user + 40) + revealFrames(answerBlocks[lastBlock]?.h ?? 40) + 8;
   const pulse = sources + 14;
   const cite = pulse + 10; // push onto the citation
   const end = cite + 26 + REST + OUT;
@@ -100,7 +103,7 @@ export const AnswerShot: React.FC = () => {
   // revealed height of the answer bubble: continuous, eased per block
   let revealBottom = bot.y;
   answerBlocks.forEach((b, i) => {
-    const p = interpolate(f, [A.blocks[i], A.blocks[i] + 10], [0, 1], { ...clamp, easing: EASE });
+    const p = interpolate(f, [A.blocks[i], A.blocks[i] + revealFrames(b.h)], [0, 1], clamp);
     const prev = i === 0 ? bot.y : answerBlocks[i - 1].y + answerBlocks[i - 1].h;
     if (p > 0) revealBottom = Math.max(revealBottom, prev + (b.y + b.h - prev) * p);
   });

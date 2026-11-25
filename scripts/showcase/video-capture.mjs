@@ -5,6 +5,10 @@ import { chromium } from "playwright";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
+// The page the widget is embedded on (a customer site); defaults to the admin's test page.
+const HOST_PAGE = process.env.HOST_PAGE || `${BASE}/widget-test`;
+const IDK_Q = process.env.IDK_Q || "What is the best sourdough hydration ratio?";
+const ADD_URL = process.env.ADD_URL || "https://fastapi.tiangolo.com/tutorial/";
 const OUT = process.env.OUT || "/out";
 const TEX = `${OUT}/textures`;
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean);
@@ -95,7 +99,7 @@ async function askLive(ctxPage, question, ready, attempts = 6) {
 }
 
 async function openWidget(p) {
-  await p.goto(`${BASE}/widget-test`);
+  await p.goto(HOST_PAGE);
   const launcher = p.getByTestId("rsc-launcher");
   await launcher.waitFor();
   if (!(await p.getByTestId("rsc-panel").isVisible())) await launcher.click();
@@ -206,7 +210,7 @@ if (want("widget")) {
 
 // ---------------------------------------------------------------- widget: I don't know + lead
 if (want("idk")) {
-  const q = "What is the best sourdough hydration ratio?";
+  const q = IDK_Q;
   const p = await askLive(await ctx.newPage(), q, "idk");
   const form = p.getByTestId("rsc-lead-form").last();
   await settle(p);
@@ -329,7 +333,7 @@ if (want("dashboard") || want("sources")) {
     await settle(p);
     const dlg = await box(dialog);
     await dialog.screenshot({ path: `${TEX}/modal-empty.png` });
-    await p.getByTestId("add-url-input").fill("https://fastapi.tiangolo.com/tutorial/");
+    await p.getByTestId("add-url-input").fill(ADD_URL);
     await p.waitForTimeout(300);
     await dialog.screenshot({ path: `${TEX}/modal-filled.png` });
     const input = await measureField(p, p.getByTestId("add-url-input"));

@@ -38,14 +38,13 @@ const elements = (): El[] => {
   const src0 = W.strip.src[0];
   return [
   { key: 'panel', file: 'panel-answer.png', w: W.panel.w, h: W.panel.h, cx: 250, cy: 560, scale: 0.82, rot: -4, dx: -520, dy: 40, radius: 16 },
-  { key: 'kpi', file: 'kpi-answered.png', w: L.dashboard.kpiAnswered.w, h: L.dashboard.kpiAnswered.h, cx: 1590, cy: 250, scale: 0.95, rot: 3, dx: 500, dy: -120, radius: 18 },
+  { key: 'kpi', file: 'kpi-answered.png', w: L.dashboard.kpiAnswered.w, h: L.dashboard.kpiAnswered.h, cx: 1590, cy: 840, scale: 0.95, rot: -2.5, dx: 480, dy: 260, radius: 18 },
   {
     key: 'source', file: 'strip-answer.png', w: src0.w, h: src0.h,
     crop: { x: src0.x, y: src0.y, stripW: W.strip.strip.w, stripH: W.strip.strip.h },
-    cx: 1110, cy: 170, scale: 1.25, rot: 2, dx: 120, dy: -300, radius: 10,
+    cx: 1480, cy: 200, scale: 1.35, rot: 2, dx: 420, dy: -260, radius: 10,
   },
   { key: 'lead', file: 'lead-form.png', w: L.idk.fields.form.w, h: L.idk.fields.form.h, cx: 690, cy: 870, scale: 0.8, rot: 3, dx: -200, dy: 320, radius: 14 },
-  { key: 'eval', file: 'eval-card.png', w: L.dashboard.evalCard.w, h: L.dashboard.evalCard.h, cx: 1580, cy: 820, scale: 0.62, rot: -2.5, dx: 460, dy: 280, radius: 18 },
   { key: 'modal', file: 'modal-filled.png', w: L.sources.dialog.w, h: L.sources.dialog.h, cx: 640, cy: 190, scale: 0.4, rot: -3, dx: -300, dy: -260, radius: 14 },
   ];
 };
@@ -200,7 +199,7 @@ export const Outro: React.FC = () => {
             ) : null}
           </div>
           <div style={{ fontFamily: INTER, fontWeight: 500, fontSize: 36, color: T.muted, marginTop: 30, opacity: tag, letterSpacing: '0.01em' }}>
-            FastAPI · Postgres + pgvector · Gemini · Next.js
+            Answers your customers can trust.
           </div>
         </div>
       </AbsoluteFill>

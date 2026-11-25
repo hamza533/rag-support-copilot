@@ -5,6 +5,9 @@ import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
+const HOST_PAGE = process.env.HOST_PAGE || `${BASE}/widget-test`;
+const IDK_Q = process.env.IDK_Q || "What is the best sourdough hydration ratio?";
+const ADD_URL = process.env.ADD_URL || "https://fastapi.tiangolo.com/tutorial/";
 const OUT = process.env.OUT || "/out";
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean);
 const want = (name) => ONLY.length === 0 || ONLY.includes(name);
@@ -51,7 +54,7 @@ if (want("sources")) {
   await page.getByTestId("sources-table").waitFor();
   await shot("sources");
   await page.getByTestId("add-url-button").click();
-  await page.getByTestId("add-url-input").fill("https://fastapi.tiangolo.com/tutorial/");
+  await page.getByTestId("add-url-input").fill(ADD_URL);
   await shot("sources-add-url");
 }
 if (want("conversations")) {
@@ -110,7 +113,7 @@ async function scrollMessages(p, where) {
 
 if (want("widget")) {
   const w = await ctx.newPage();
-  await w.goto(`${BASE}/widget-test`);
+  await w.goto(HOST_PAGE);
   await openWidget(w);
   await ask(w, process.env.WIDGET_Q || "How do I declare a path parameter with a type?");
   await w.getByTestId("rsc-citation").first().waitFor({ timeout: 180_000 });
@@ -123,9 +126,9 @@ if (want("widget")) {
 }
 if (want("widget-idk")) {
   const w = await ctx.newPage();
-  await w.goto(`${BASE}/widget-test`);
+  await w.goto(HOST_PAGE);
   await openWidget(w);
-  await ask(w, "What is the best sourdough hydration ratio?");
+  await ask(w, IDK_Q);
   const form = w.getByTestId("rsc-lead-form").last();
   await form.waitFor({ timeout: 180_000 });
   await form.getByTestId("rsc-lead-name").fill("Sam Rivera");

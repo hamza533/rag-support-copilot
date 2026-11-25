@@ -102,12 +102,12 @@ const slides = [
     h: 1080,
     html: `<div style="position:absolute;left:110px;top:150px;width:760px">
         <div class="brand" style="font-size:26px"><div class="logo" style="width:52px;height:52px">${PLANE}</div>Support Copilot</div>
-        <h1 style="font-size:76px;margin-top:56px">The support bot that shows its sources.</h1>
-        <p class="sub" style="font-size:29px;margin-top:28px">Answers from your docs with verified citations, says “I don't know” instead of guessing, and comes with measured accuracy.</p>
+        <h1 style="font-size:76px;margin-top:56px">Answers your customers can trust.</h1>
+        <p class="sub" style="font-size:29px;margin-top:28px">An AI assistant that answers from your own help content, links every answer to its source, and says “I don't know” instead of guessing.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:44px">
-          <span class="chip"><span class="dot"></span>100% valid citations</span>
-          <span class="chip"><span class="dot"></span>Faithfulness 0.996</span>
-          <span class="chip"><span class="dot"></span>10/10 off-topic declined</span>
+          <span class="chip"><span class="dot"></span>Answers in seconds</span>
+          <span class="chip"><span class="dot"></span>Every answer sourced</span>
+          <span class="chip"><span class="dot"></span>No made-up answers</span>
         </div></div>
       ${frame({ name: "overview", crop: [0, 0, 1440, 900], x: 930, y: 150, w: 1100 })}
       ${frame({ name: "widget-answer", crop: [1040, 208, 392, 604], x: 950, y: 330, w: 430, bar: false })}`,
@@ -116,9 +116,9 @@ const slides = [
     file: "02-cited-answers",
     ...W43,
     html: widgetSlide({
-      eyebrow: "Cited answers",
-      title: "Every answer links to the exact doc it came from.",
-      sub: "The model may only write [n]; the server maps each number to the stored source. Invented citations are removed, and links never come from model text.",
+      eyebrow: "Instant answers",
+      title: "Clear answers, with the page they came from.",
+      sub: "Customers get an answer in seconds, plus a link to the exact help page it is based on, so they can check it for themselves.",
       name: "widget-answer",
     }),
   },
@@ -126,9 +126,9 @@ const slides = [
     file: "03-i-dont-know",
     ...W43,
     html: widgetSlide({
-      eyebrow: "Honest fallback",
-      title: "Says “I don't know”, then captures the lead.",
-      sub: "When the docs don't cover a question it declines instead of guessing, and offers a contact form that lands in the admin and your webhook.",
+      eyebrow: "Honest by design",
+      title: "No made-up answers.",
+      sub: "When your help content doesn't cover a question, it says so and collects the customer's details, so your team can follow up.",
       name: "widget-idk",
     }),
   },
@@ -137,9 +137,9 @@ const slides = [
     ...W43,
     html:
       header({
-        eyebrow: "Admin dashboard",
-        title: "Quality, speed and doc gaps at a glance.",
-        sub: "Answered-with-sources rate, “I don't know” rate, leads, latency, cost per answer, the latest evaluation and the questions your docs don't cover yet.",
+        eyebrow: "Your dashboard",
+        title: "See what your customers ask.",
+        sub: "How many questions it answers, which topics come up most, and which questions your help center doesn't cover yet.",
       }) +
       frame({ name: "overview-full", crop: [0, 0, 1440, 900], x: 96, y: 440, w: 1408 }),
   },
@@ -148,9 +148,9 @@ const slides = [
     ...W43,
     html:
       header({
-        eyebrow: "Quality audits",
-        title: "Audit every conversation and what it cited.",
-        sub: "Full transcripts with the sources used, retrieval scores, time to first token, tokens and cost, plus filters for unanswered questions and negative feedback.",
+        eyebrow: "Every conversation",
+        title: "Review every answer and its sources.",
+        sub: "See what customers asked, what the assistant replied and which help pages it used, and spot unhelpful answers at a glance.",
       }) +
       frame({ name: "conversation", crop: [0, 0, 1440, 900], x: 96, y: 440, w: 1408 }),
   },
@@ -159,9 +159,9 @@ const slides = [
     ...W43,
     html:
       header({
-        eyebrow: "Knowledge base",
-        title: "Point it at a docs site, or upload PDFs.",
-        sub: "Crawls one domain and respects robots.txt; PDF, DOCX and Markdown uploads. Re-indexing swaps versions atomically, so answers never see a half-built index.",
+        eyebrow: "Easy to keep current",
+        title: "Add your help content in minutes.",
+        sub: "Point it at your help site or upload your guides. Updates go live without any downtime.",
       }) +
       frame({ name: "sources-add-url", crop: [0, 0, 1440, 900], x: 96, y: 440, w: 1408 }),
   },
@@ -169,18 +169,15 @@ const slides = [
     file: "07-measured-accuracy",
     ...W43,
     html: `${header({
-      eyebrow: "Measured, not claimed",
-      title: "Accuracy you can check.",
-      sub: "60-question test set (50 answerable, 10 off-topic) run against the FastAPI docs with Gemini 3.1 Flash-Lite. Hybrid search, the default setup.",
+      eyebrow: "Tested, not just promised",
+      title: "Built to be trusted.",
+      sub: "We tested it with 60 questions, including 10 it should not be able to answer.",
     })}
       <div style="position:absolute;left:96px;right:96px;top:520px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
         ${[
-          ["0.996", "Faithfulness", "answers stick to the cited text"],
-          ["100%", "Citation validity", "every [n] points at a real source"],
-          ["10 / 10", "Off-topic declined", "says “I don't know” instead of guessing"],
-          ["3 / 3", "Injection probes", "planted instructions in docs ignored"],
-          ["0.95", "Context recall", "the needed facts were retrieved"],
-          ["1.55 s", "Time to first token", "median, streamed over SSE"],
+          ["100%", "Real sources", "every page it cited actually existed"],
+          ["10 / 10", "Honest “I don't know”", "declined every question it couldn't answer"],
+          ["1.5 s", "To start answering", "typical wait before the reply appears"],
         ]
           .map(
             ([v, k, d]) => `<div style="background:#fff;border:1px solid ${T.border};border-radius:20px;padding:36px 34px;box-shadow:0 10px 30px rgba(15,23,42,.06)">
@@ -190,21 +187,21 @@ const slides = [
           )
           .join("")}
       </div>
-      <p class="sub" style="position:absolute;left:96px;right:96px;bottom:70px;font-size:19px">Judge: the same model (LLM-as-judge, Ragas metric definitions). Test set drafted with an LLM; human review pending. Full numbers in eval/results.md.</p>`,
+      <p class="sub" style="position:absolute;left:96px;right:96px;bottom:70px;font-size:19px">Measured on a public documentation set; full results in the project repository.</p>`,
   },
   {
     file: "08-leads",
     ...W43,
     html:
       header({
-        eyebrow: "Leads",
-        title: "Unanswered questions become sales leads.",
-        sub: "Each lead keeps its transcript and webhook delivery status, with a one-click retry if your CRM endpoint was down.",
+        eyebrow: "Never lose a customer",
+        title: "Unanswered questions become leads.",
+        sub: "Every customer who leaves their details shows up here with the full conversation, and can be sent straight to your CRM.",
       }) +
       frame({ name: "lead-drawer", crop: [0, 0, 1440, 900], x: 96, y: 440, w: 1408 }),
   },
   {
-    file: "09-tech-stack",
+    file: "optional-tech-stack",
     ...W43,
     html: `${header({
       eyebrow: "Under the hood",

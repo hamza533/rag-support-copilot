@@ -51,6 +51,18 @@ export const Dashboard: React.FC = () => {
   return (
     <AbsoluteFill>
       <PageCam src="textures/dashboard-full.png" pageH={D.pageH} keys={[{ frame: 0, cx, cy, zoom }]}>
+        {/* out of focus: latency/cost telemetry and the evaluation card are technical detail */}
+        {D.cards
+          .filter((c) => /TTFT|Evaluation/i.test(c.text))
+          .map((c) => (
+            <div
+              key={c.text}
+              style={{
+                position: 'absolute', left: c.x - 4, top: c.y - 4, width: c.w + 8, height: c.h + 8, borderRadius: 18,
+                backdropFilter: 'blur(9px)', WebkitBackdropFilter: 'blur(9px)', background: 'rgba(248,250,252,0.45)',
+              }}
+            />
+          ))}
         {ROWS.map((row, i) => {
           const t = TRIGGERS[i];
           // rows already in view at the start (the hero row) do not pulse
