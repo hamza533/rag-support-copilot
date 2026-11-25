@@ -125,6 +125,15 @@ export const Metric: React.FC = () => {
           );
         })}
       </div>
+      <div
+        style={{
+          position: 'absolute', left: 0, right: 0, top: 920, textAlign: 'center',
+          fontFamily: INTER, fontWeight: 400, fontSize: 28, color: T.muted,
+          opacity: interpolate(f, [L + 34, L + 50], [0, 1], clamp),
+        }}
+      >
+        Measured on 60 test questions.
+      </div>
     </AbsoluteFill>
   );
 };

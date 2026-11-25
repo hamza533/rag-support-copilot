@@ -152,19 +152,19 @@ export function AddUrlDialog({
           <DialogHeader className="flex-row items-start gap-3 text-left">
             <IconChip icon={Globe} className="size-10" />
             <div className="flex flex-col gap-1">
-              <DialogTitle>Add Website URL to Knowledge Base</DialogTitle>
+              <DialogTitle>Add your website</DialogTitle>
               <DialogDescription>
-                Crawls one domain, respects robots.txt and extracts the main content.
+                We read the pages on this site and keep your assistant up to date with them.
               </DialogDescription>
             </div>
           </DialogHeader>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="source-url">Website or sitemap URL</Label>
+            <Label htmlFor="source-url">Website address</Label>
             <Input
               id="source-url"
               type="url"
               inputMode="url"
-              placeholder="https://docs.example.com/"
+              placeholder="https://help.example.com/"
               required
               value={url}
               onChange={(e) => setUrl(e.target.value)}
@@ -172,11 +172,11 @@ export function AddUrlDialog({
               aria-describedby="source-url-hint"
             />
             <p id="source-url-hint" className="text-muted-foreground text-xs">
-              Sitemap or root URL
+              Your help center or documentation home page
             </p>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="source-max-pages">Crawl page limit</Label>
+            <Label htmlFor="source-max-pages">How many pages to read</Label>
             <Select value={String(limit)} onValueChange={(v) => setPages(Number(v))}>
               <SelectTrigger id="source-max-pages" className="w-full">
                 <SelectValue />
@@ -190,23 +190,26 @@ export function AddUrlDialog({
               </SelectContent>
             </Select>
             <p className="text-muted-foreground text-xs">
-              Server maximum: {formatInt(maxPagesAllowed)} (CRAWL_MAX_PAGES).
+              Up to {formatInt(maxPagesAllowed)} pages.
             </p>
           </div>
           <div className="flex flex-col gap-2">
             <FixedToggle
-              label="Restrict to same domain"
-              hint="Links to other domains are never followed."
+              label="Stay on this website"
+              hint="Links to other websites are not followed."
             />
-            <FixedToggle label="Respect robots.txt" hint="Disallowed pages are skipped." />
+            <FixedToggle
+              label="Follow the site's rules for bots"
+              hint="Pages the site asks bots to skip are left out."
+            />
           </div>
           <div className="bg-secondary text-secondary-foreground flex items-start gap-3 rounded-lg p-3 text-sm">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
             <div>
-              <div className="font-heading font-medium">Estimated ingestion footprint</div>
+              <div className="font-heading font-medium">What happens next</div>
               <div className="text-xs opacity-90">
-                Up to {formatInt(limit)} pages, about {formatInt(limit * 3)}–{formatInt(limit * 6)}{" "}
-                chunks. The current version stays live until the new one is ready.
+                We read up to {formatInt(limit)} pages. Your current answers stay live until the
+                update is ready.
               </div>
             </div>
           </div>
@@ -223,7 +226,7 @@ export function AddUrlDialog({
             </DialogClose>
             <Button type="submit" disabled={busy} data-testid="add-url-submit">
               {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
-              Start crawl &amp; ingestion
+              Add website
             </Button>
           </DialogFooter>
         </form>

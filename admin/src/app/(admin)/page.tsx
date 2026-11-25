@@ -207,7 +207,7 @@ function UnansweredCard({ days, onAddSource }: { days: number; onAddSource: () =
             <TableRow>
               <TableHead className="pl-6">Customer question</TableHead>
               <TableHead className="text-right">Frequency</TableHead>
-              <TableHead>Top match confidence</TableHead>
+              <TableHead>Closest match</TableHead>
               <TableHead>Last seen</TableHead>
               <TableHead className="pr-6 text-right">
                 <span className="sr-only">Action</span>
@@ -288,10 +288,10 @@ export default function OverviewPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Engine telemetry"
+        eyebrow="Overview"
         live
         title="System Overview & Analytics"
-        description="Answer quality, speed and documentation gaps for your support bot."
+        description="How your assistant is helping customers, and what your help content is missing."
         actions={
           <>
             <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
@@ -348,7 +348,7 @@ export default function OverviewPage() {
               value={s.answers ? formatPercent(1 - s.idk_rate) : DASH}
               icon={CheckCircle2}
               chip="green"
-              hint={`${formatInt(grounded)} grounded answers with citations`}
+              hint={`${formatInt(grounded)} answers linked to a source`}
               spark={points.map((p) => p.answers - p.idk)}
               sparkColor="var(--chart-1)"
             />
@@ -454,8 +454,8 @@ export default function OverviewPage() {
                 <Tabs value={mode} onValueChange={(v) => setMode(v as ChartMode)}>
                   <TabsList>
                     <TabsTrigger value="all">All</TabsTrigger>
-                    <TabsTrigger value="grounded">Grounded</TabsTrigger>
-                    <TabsTrigger value="fallbacks">Fallbacks</TabsTrigger>
+                    <TabsTrigger value="grounded">Answered</TabsTrigger>
+                    <TabsTrigger value="fallbacks">I don&apos;t know</TabsTrigger>
                   </TabsList>
                 </Tabs>
               </CardHeader>

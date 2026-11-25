@@ -2,7 +2,7 @@
   "voice": "Sulafat",
   "style": "Say warmly and professionally, at a calm pace:",
   "lines": [
-    { "id": "problem", "text": "Every day, your customers ask the same questions. Where's my order? How do refunds work? Your team answers them one by one, and most chatbots simply guess." },
+    { "id": "problem", "text": "Every day, your customers ask the same questions. Where's my order? How do refunds work? Your team answers them one by one, and many chatbots simply guess." },
     { "id": "brand", "text": "Meet Support Copilot. It answers from your own help content, and shows where every answer comes from." },
     { "id": "answer", "text": "A customer asks a question, and gets a clear answer in seconds, with a link to the exact page it came from." },
     { "id": "idk", "text": "When the answer isn't in your content, it doesn't make one up. It says so, and collects the customer's details, so your team can follow up." },

@@ -31,3 +31,4 @@ Stitch's assistant listed three more screens that were not present on the canvas
 - Settings are environment-managed (stateless containers, 12-factor), so the settings screen is read-only except the webhook test.
 - No crawl schedule ("crawl frequency" in the modal): re-crawls are manual or scripted.
 - Numbers in the design are illustrative; the app shows real data from the API (`/api/admin/stats`, `/api/admin/eval`, `/api/admin/unanswered`).
+- Customer-facing and admin copy uses plain language instead of the design's technical labels (for example "Answers linked to a source" instead of "grounded answers with citations", "Add website" instead of "Start Crawl & Ingestion", "Overview" instead of "Engine telemetry"), so non-technical owners can read it. Layout and components are unchanged.

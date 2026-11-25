@@ -62,9 +62,10 @@ const MOTES = Array.from({ length: 18 }, (_, i) => ({
 
 const WORD = 'Support Copilot'.split('');
 
-export const Outro: React.FC = () => {
+// duration: the shot's real length (narration can stretch it past OUTRO_DURATION)
+export const Outro: React.FC<{ duration?: number }> = ({ duration = OUTRO_DURATION }) => {
   const f = useCurrentFrame();
-  const D = OUTRO_DURATION;
+  const D = duration;
   const blur = interpolate(f, [0, 24], [0, 14], { ...clamp, easing: Easing.bezier(0.4, 0, 0.4, 1) });
   const recede = interpolate(f, [42, 50], [0, 1], clamp);
   const craneT = interpolate(f, [0, 40], [0, 1], { ...clamp, easing: CRANE });
@@ -198,7 +199,7 @@ export const Outro: React.FC = () => {
               </>
             ) : null}
           </div>
-          <div style={{ fontFamily: INTER, fontWeight: 500, fontSize: 36, color: T.muted, marginTop: 30, opacity: tag, letterSpacing: '0.01em' }}>
+          <div style={{ fontFamily: INTER, fontWeight: 500, fontSize: 44, color: T.muted, marginTop: 30, opacity: tag, letterSpacing: '0.01em' }}>
             Answers your customers can trust.
           </div>
         </div>

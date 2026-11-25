@@ -34,7 +34,10 @@ CONVS = [
 
 
 def admin_session(c: httpx.Client) -> dict[str, str]:
-    r = c.post(f"{BASE}/api/auth/login", json={"email": os.environ["ADMIN_EMAIL"], "password": os.environ["ADMIN_PASSWORD"]})
+    r = c.post(
+        f"{BASE}/api/auth/login",
+        json={"email": os.environ["ADMIN_EMAIL"], "password": os.environ["ADMIN_PASSWORD"]},
+    )
     r.raise_for_status()
     return {"X-CSRF-Token": r.json()["csrf_token"]}
 
@@ -82,7 +85,7 @@ def converse(c: httpx.Client) -> None:
     for turns, fb in CONVS:
         conv = None
         for t in turns:
-            for attempt in range(6):
+            for _attempt in range(6):
                 try:
                     conv, done = ask(c, t, conv if conv else None)
                     break
@@ -95,11 +98,20 @@ def converse(c: httpx.Client) -> None:
             print("IDK " if done["idk"] else "OK  ", done["timing"]["ttft_ms"], "|", t)
             time.sleep(3)
         if fb in (1, -1):
-            c.post(f"{BASE}/api/feedback", json={"conversation_id": conv, "message_id": done["message_id"], "value": fb}, headers=ORIGIN).raise_for_status()
+            c.post(
+                f"{BASE}/api/feedback",
+                json={"conversation_id": conv, "message_id": done["message_id"], "value": fb},
+                headers=ORIGIN,
+            ).raise_for_status()
         elif fb == "lead":
             c.post(
                 f"{BASE}/api/leads",
-                json={"name": "Jordan Lee", "email": "jordan.lee@example.com", "question": turns[-1], "conversation_id": conv},
+                json={
+                    "name": "Jordan Lee",
+                    "email": "jordan.lee@example.com",
+                    "question": turns[-1],
+                    "conversation_id": conv,
+                },
                 headers=ORIGIN,
             ).raise_for_status()
             print("  lead captured")

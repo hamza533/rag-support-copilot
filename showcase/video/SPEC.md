@@ -45,13 +45,13 @@ into the shot (44 f in the outro, as the wordmark lands).
 
 | # | Shot | Narration | On-screen |
 |---|---|---|---|
-| 0 | Customer questions arrive faster and faster (the same few repeating) → "Answered one by one." → a generic chatbot's confident answer lands and is stamped "Made up" | "Every day, your customers ask the same questions. Where's my order? How do refunds work? Your team answers them one by one, and most chatbots simply guess." | "The same questions. / Every single day." → "Answered one by one. / While more keep arriving." → "Or worse, guessed. / Most chatbots make answers up." |
+| 0 | Customer questions arrive faster and faster (the same few repeating) → "Answered one by one." → a generic chatbot's confident answer lands and is stamped "Made up" | "Every day, your customers ask the same questions. Where's my order? How do refunds work? Your team answers them one by one, and many chatbots simply guess." | "The same questions. / Every single day." → "Answered one by one. / While more keep arriving." → "Or worse, guessed. / Many chatbots make answers up." |
 | 1 | Logo lands, wordmark, tagline | "Meet Support Copilot. It answers from your own help content, and shows where every answer comes from." | "Answers from your own help content." |
 | 2 | Fernway help page → widget; "How long does a refund take?" typed; answer streams; source card; push onto "Returns and refunds" | "A customer asks a question, and gets a clear answer in seconds, with a link to the exact page it came from." | "Clear answers, with the page they came from." |
 | 3 | "Do you offer gift wrapping?" → "I don't know…"; contact form; name/email typed; Send clicked; thank-you note | "When the answer isn't in your content, it doesn't make one up. It says so, and collects the customer's details, so your team can follow up." | "No made-up answers. It takes a message instead." |
-| 4 | Dashboard: KPI row → crane to the whole page (telemetry and evaluation softly blurred) | "You see every conversation, how often it helps, and which questions your help center doesn't cover yet." | "See what customers ask, and what's missing." |
+| 4 | Dashboard: KPI row → crane down to the unanswered-questions table (telemetry and evaluation softly blurred) | "You see every conversation, how often it helps, and which questions your help center doesn't cover yet." | "See what customers ask, and what's missing." |
 | 5 | Sources page; Add source → dialog; help-site address typed | "Keeping it up to date is simple. Add your help site, or upload your guides." | "Add your help site or upload your guides." |
-| 6 | "100%" rolls; "of the sources it cited were real"; chip "Said “I don’t know” to 10 of 10 questions it couldn’t answer" | "In our testing, every source it cited was real, and it said "I don't know" to every question it couldn't answer." | (on the card) |
+| 6 | "100%" rolls; "of the sources it cited were real"; chip "Said “I don’t know” to 10 of 10 questions it couldn’t answer"; note "Measured on 60 test questions." | "In our testing, every source it cited was real, and it said "I don't know" to every question it couldn't answer." | (on the card) |
 | 7 | Group photo of the product around the wordmark | "Support Copilot. Answers your customers can trust." | "Answers your customers can trust." |
 
 ## 4. Deliberate deviations
@@ -64,3 +64,6 @@ into the shot (44 f in the outro, as the wordmark lands).
 - Typing at ~18 characters per second.
 - BGM is a bed, not cut-to-beat; narration drives the cuts. Audio output lag not measured; cues pulled 1 f earlier per the skill's ~1.3 f measurement.
 - The narration is synthetic (Gemini TTS); check Google's terms for commercial use of generated audio before paid use.
+- The answer shot holds 28 f on the customer's help page before pushing in; during the citation close-up the help page on the left is softly blurred so the eye stays on the source card.
+- The "I don't know" shot pushes gently onto the reply (1.5 → 1.8) and back before the form is filled in; the Send punch-in pivots on the panel's right edge, and the cursor fades out after the click.
+- Product copy on screen (widget, dashboard, sources) was rewritten in plain language for this cut; see `docs/ui/stitch-design.md`.

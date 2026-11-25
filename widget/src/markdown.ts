@@ -115,7 +115,7 @@ export function renderMarkdown(src: string, citations: Citation[] = []): Documen
   return frag;
 }
 
-/** "Verified documentation sources" cards under an answer. Items link only to safe
+/** "Sources" cards under an answer. Items link only to safe
  * http(s) URLs; the quote is the stored chunk text, never model output. */
 export function renderSources(citations: Citation[]): HTMLElement | null {
   if (!citations || !citations.length) return null;
@@ -141,7 +141,7 @@ export function renderSources(citations: Citation[]): HTMLElement | null {
   return h(
     "div",
     { class: "sources" },
-    h("div", { class: "sources-h" }, `Verified documentation sources (${citations.length})`),
+    h("div", { class: "sources-h" }, `Sources (${citations.length})`),
     ol,
   );
 }

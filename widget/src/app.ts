@@ -23,7 +23,7 @@ export const WAKING_TEXT =
   "Waking up the demo server… this can take up to a minute on the free tier.";
 const WAKE_TIMEOUT_MS = 90_000;
 const WAKING_DELAY_MS = 1500;
-const DEFAULT_GREETING = "Hi! Ask me anything about the docs. I answer from the documentation and link my sources.";
+const DEFAULT_GREETING = "Hi! Ask me anything. I answer from our help content and link my sources.";
 const GENERIC_ERROR = "Sorry, something went wrong. Please try again.";
 
 // Icon paths (Feather icons, MIT).
@@ -91,7 +91,7 @@ export function mount(o: Options): HTMLElement {
     icon(I_X, "i-x"),
     h("span", { class: "dot", "aria-hidden": "true" }),
   );
-  const askPill = h("span", { class: "ask-pill", "aria-hidden": "true" }, "Ask the docs ✨");
+  const askPill = h("span", { class: "ask-pill", "aria-hidden": "true" }, "Ask us anything ✨");
   const titleEl = h("div", { class: "title" }, o.title || "Support");
   const closeBtn = h("button", { type: "button", class: "x", "aria-label": "Close chat" }, icon(I_X));
   const waking = h("div", { class: "waking", role: "status", "data-testid": "rsc-waking" }, WAKING_TEXT);
@@ -103,7 +103,7 @@ export function mount(o: Options): HTMLElement {
     class: "input",
     rows: "1",
     maxlength: "1000",
-    placeholder: "Ask a question about the documentation…",
+    placeholder: "Ask us anything…",
     "aria-label": "Your question",
     "data-testid": "rsc-input",
   });
@@ -124,7 +124,7 @@ export function mount(o: Options): HTMLElement {
         "div",
         { class: "head-t" },
         h("div", { class: "title-row" }, titleEl, h("span", { class: "pill" }, "AI Assistant")),
-        h("div", { class: "status" }, h("i"), "Online · answers from the docs"),
+        h("div", { class: "status" }, h("i"), "Online · answers with sources"),
       ),
       closeBtn,
     ),
@@ -132,7 +132,7 @@ export function mount(o: Options): HTMLElement {
     quota,
     msgs,
     composer,
-    h("div", { class: "foot" }, "Document-verified citations · Verify important details"),
+    h("div", { class: "foot" }, "Every answer links to its source · Check important details"),
   );
   panel.hidden = true;
   const root = h("div", { class: "root" }, panel, askPill, launcher);

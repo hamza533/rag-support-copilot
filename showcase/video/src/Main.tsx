@@ -64,7 +64,7 @@ export const SHOTS = (() => {
 export const TOTAL = SHOTS.outro.from + SHOTS.outro.duration;
 
 // Problem beats follow the narration: "…the same questions. Where's my order? How do refunds
-// work?" (bubbles pile up) → "Your team answers them one by one," → "and most chatbots guess."
+// work?" (bubbles pile up) → "Your team answers them one by one," → "and many chatbots guess."
 const PROBLEM_BEATS: ProblemBeats = (() => {
   const v = VO.problem ?? { dur: 10, start: 0, end: 10 };
   const at = (frac: number) => Math.round(VO_FOR.problem.at + (v.start + frac * (v.end - v.start)) * FPS);
@@ -91,7 +91,7 @@ const SCENES: Record<ShotId, React.FC> = {
   dashboard: Dashboard,
   sources: Sources,
   metric: Metric,
-  outro: Outro,
+  outro: () => <Outro duration={SHOTS.outro.duration} />,
 };
 
 // Short on-screen lines for people watching muted; the narration says the full sentence.
@@ -101,7 +101,7 @@ export const CAPTIONS: { shot: ShotId; from: number; to: number; text: string; m
   { shot: 'answer', from: A.send + 4, to: A.cite, text: 'Clear answers, with the page they came from.' },
   { shot: 'idk', from: K.send + 4, to: K.click - 2, text: 'No made-up answers. It takes a message instead.' },
   // ends before the static so the documentation-gaps table is visible uncovered
-  { shot: 'dashboard', from: 14, to: 116, text: 'See what customers ask, and what’s missing.', maxWidth: 1600 },
+  { shot: 'dashboard', from: 26, to: 116, text: 'See what customers ask, and what’s missing.', maxWidth: 1600 },
   { shot: 'sources', from: 14, to: SHOTS.sources.duration - 12, text: 'Add your help site or upload your guides.', maxWidth: 1600 },
 ];
 

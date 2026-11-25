@@ -58,6 +58,9 @@ ignore = ["S101", "S311", "B008", "RUF001", "RUF002", "RUF003", "S608"]
 # One-off corpus downloader: fixed https URLs; SHA-1 is git's blob hash, not security.
 "sample_data/tools/**" = ["S310", "S324"]
 "eval/**" = ["S603"]
+# Showcase helpers run inside throwaway containers; /tmp is the hand-off folder.
+"scripts/showcase/**" = ["S108"]
+"showcase/**" = ["S108"]
 
 [tool.mypy]
 python_version = "3.12"

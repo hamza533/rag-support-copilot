@@ -85,7 +85,7 @@ export default function SourcesPage() {
       <PageHeader
         eyebrow="Knowledge base"
         title="Knowledge sources"
-        description="Documents and websites the bot answers from. Re-indexing swaps in the new version atomically; if it fails, the previous version stays live."
+        description="The websites and files your assistant answers from. Updates go live only when they are complete, so customers never see half-finished content."
         actions={
           <>
             <UploadDialog onUploaded={() => void reload()} />
@@ -94,7 +94,7 @@ export default function SourcesPage() {
               trigger={
                 <ActionButton data-testid="add-url-button">
                   <Plus className="size-4" aria-hidden />
-                  Add source URL
+                  Add website
                 </ActionButton>
               }
             />
@@ -125,16 +125,16 @@ export default function SourcesPage() {
           chip="red"
           hint={
             failures
-              ? "Latest ingestion failed; previous version stays live"
-              : "No failed ingestions"
+              ? "Latest update failed; the previous version is still live"
+              : "No failed updates"
           }
         />
         <KpiCard
-          label="Sync health"
+          label="Up to date"
           value={data && total ? formatPercent(healthy / total) : DASH}
           icon={Activity}
           chip="green"
-          hint="Sources whose latest job succeeded"
+          hint="Sources whose last update succeeded"
         />
       </div>
 
@@ -143,8 +143,8 @@ export default function SourcesPage() {
           <TableSkeleton />
         ) : data && data.length === 0 ? (
           <EmptyState title="No sources yet">
-            Add your docs site with <strong>Add source URL</strong> or upload a PDF, DOCX, Markdown
-            or TXT file.
+            Add your help site with <strong>Add website</strong> or upload a PDF, DOCX, Markdown or
+            TXT file.
           </EmptyState>
         ) : data && rows.length === 0 ? (
           <EmptyState title="No sources match your search" />
@@ -154,9 +154,9 @@ export default function SourcesPage() {
               <TableRow>
                 <TableHead className="pl-5">Source</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Chunks</TableHead>
+                <TableHead className="text-right">Sections</TableHead>
                 <TableHead className="text-right">Version</TableHead>
-                <TableHead>Last ingested</TableHead>
+                <TableHead>Last updated</TableHead>
                 <TableHead className="pr-5 text-right">
                   <span className="sr-only">Actions</span>
                 </TableHead>

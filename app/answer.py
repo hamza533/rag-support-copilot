@@ -24,8 +24,7 @@ from app.retrieve import Hit, Mode, Retrieval, retrieve
 
 IDK_SENTINEL = "NO_ANSWER"
 IDK_MESSAGE = (
-    "I don't know the answer to that from our documentation. "
-    "Leave your details and our team will get back to you."
+    "I don't know the answer to that one. Leave your details and our team will get back to you."
 )
 
 SYSTEM_PROMPT = """You are the customer support assistant for {product}.

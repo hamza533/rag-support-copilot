@@ -77,7 +77,7 @@ const answerBlocks = W.strip.blocks.filter((b) => b.cls !== 'sources' && b.cls !
 // a block reveals over ~1 frame per 4px of height (a long paragraph streams in line by line)
 const revealFrames = (h: number) => Math.max(10, Math.round(h / 4));
 export const ANSWER_TIMES = (() => {
-  const pushStart = 15; // establishing hold on the sharp page first
+  const pushStart = 28; // establishing hold on the customer's help page first
   const type = pushStart + 30;
   const send = type + typingFrames(W.composerText?.text) + 4;
   const user = send + 2;
@@ -152,6 +152,9 @@ export const AnswerShot: React.FC = () => {
             ) : null}
           </div>
         </div>
+        {toCite > 0 ? (
+          <div style={{ position: 'absolute', left: 0, top: 0, width: W.panel.x - 12, height: 1080, backdropFilter: `blur(${6 * toCite}px)`, WebkitBackdropFilter: `blur(${6 * toCite}px)` }} />
+        ) : null}
         {/* one panel-level completion pulse (no per-row glints, Q4) */}
         {pulse > 0 ? (
           <div
@@ -217,10 +220,15 @@ export const IdkShot: React.FC = () => {
   // Send button in page coordinates; the punch-in pivot is frozen at the click
   const sub = I.fields.submit;
   const clickPage = { x: W.msgsWin.x + sub.x + sub.w / 2, y: W.msgsWin.y + sub.y + sub.h / 2 - scrollAt(K.click) };
+  const bubbleY = W.msgsWin.y + E.bot.y + E.bot.h / 2 - s2;
+  const IDK_CAM = inPage(W.panel.x + W.panel.w / 2, bubbleY, 1.8);
+  const inT = interpolate(f, [K.idk + 2, K.idk + 22], [0, 1], { ...clamp, easing: CAM_EASE });
+  const outT = interpolate(f, [K.form + 8, K.name + 2], [0, 1], { ...clamp, easing: CAM_EASE });
+  const camNow = outT > 0 ? lerpCam(IDK_CAM, PANEL_CAM, outT) : lerpCam(PANEL_CAM, IDK_CAM, inT);
   const cam = PANEL_CAM;
   const clickScreen = { x: 960 + (clickPage.x - cam.cx) * cam.zoom, y: 540 + (clickPage.y - cam.cy) * cam.zoom };
   // punch-in: 1→1.3 (12f out-cubic), hold 20f, 18f back (inOut-cubic). The card's 1.4 pushed the
-  // form off the right edge here (panel sits at the frame edge), so 1.3 about a pivot left of the click.
+  // form off the right edge here (panel sits at the frame edge), so 1.3 about the panel's right edge.
   const punch =
     f < K.click + 32
       ? interpolate(f, [K.click, K.click + 12], [1, 1.3], { ...clamp, easing: Easing.out(Easing.cubic) })
@@ -230,15 +238,17 @@ export const IdkShot: React.FC = () => {
   const dip = interpolate(f, [K.click, K.click + 2, K.click + 6], [0, 3, 0], clamp);
   const cursorFrom = { x: clickPage.x - 340, y: clickPage.y + 260 };
   const cur = f >= K.cursor ? cursorAt(f, cursorFrom, clickPage, K.cursor) : null;
-  const cursorOp = interpolate(f, [K.cursor, K.cursor + 6], [0, 1], clamp);
+  const cursorOp = interpolate(f, [K.cursor, K.cursor + 6, K.click + 18, K.click + 28], [0, 1, 1, 0], clamp);
+  // punch pivot on the panel's right edge, so the zoom grows leftward and the form stays in frame
+  const panelRight = 960 + (W.panel.x + W.panel.w - cam.cx) * cam.zoom;
 
   const typed = f >= K.name;
   const formFile = typed ? 'strip-idk-filled.png' : 'strip-idk-empty.png';
   const formStrip = typed ? I.filled : E;
 
   return (
-    <AbsoluteFill style={{ transform: `scale(${punch})`, transformOrigin: `${clickScreen.x + 260}px ${clickScreen.y}px` }}>
-      <PageCam src="textures/widget-backplate.png" pageH={1080} keys={[{ frame: 0, ...cam }]}>
+    <AbsoluteFill style={{ transform: `scale(${punch})`, transformOrigin: `${Math.min(1920, panelRight)}px ${clickScreen.y}px` }}>
+      <PageCam src="textures/widget-backplate.png" pageH={1080} keys={[{ frame: 0, ...camNow }]} ease={(t) => t}>
         <ComposerTyping f={f} start={K.type} send={K.send} file="composer-idk.png" text={I.composerText} h={I.composerFilledH ?? 51} />
         <div style={{ position: 'absolute', left: W.msgsWin.x, top: W.msgsWin.y, width: W.msgsWin.w, height: W.msgsWin.h, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 0, top: -scroll, width: E.strip.w, height: E.strip.h }}>

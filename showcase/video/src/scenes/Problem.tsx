@@ -137,7 +137,7 @@ export const Problem: React.FC<{ beats: ProblemBeats; duration: number }> = ({ b
 
       <Headline f={f} from={6} to={beats.manual - 4} title="The same questions." sub="Every single day." />
       <Headline f={f} from={beats.manual + 4} to={beats.guess - 4} title="Answered one by one." sub="While more keep arriving." />
-      <Headline f={f} from={beats.guess + 4} to={duration + 20} title="Or worse, guessed." sub="Most chatbots make answers up." />
+      <Headline f={f} from={beats.guess + 4} to={duration + 20} title="Or worse, guessed." sub="Many chatbots make answers up." />
     </AbsoluteFill>
   );
 };

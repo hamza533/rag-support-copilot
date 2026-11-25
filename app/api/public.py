@@ -100,7 +100,7 @@ async def public_config(_origin: Origin, bot_id: str = "default") -> dict[str, A
         "bot_id": bot_id,
         "product_name": s.product_name,
         "greeting": f"Hi! Ask me anything about {s.product_name}. "
-        "I answer from the official docs and link my sources.",
+        "I answer from our help content and link my sources.",
         "demo_mode": s.demo_mode,
     }
     if s.demo_mode:

@@ -4,6 +4,7 @@ Usage: python vo_timing.py <dir with *.wav>  -> writes <dir>/timing.json
 """
 
 import array
+import itertools
 import json
 import pathlib
 import sys
@@ -22,10 +23,15 @@ def span(path: pathlib.Path) -> dict[str, float]:
     start = on[0] * win / sr if on else 0.0
     end = (on[-1] + 1) * win / sr if on else n / sr
     gaps = []  # pauses longer than 0.6 s inside the speech (a spoken instruction shows up here)
-    for a_, b_ in zip(on, on[1:]):
+    for a_, b_ in itertools.pairwise(on):
         if (b_ - a_) * win / sr > 0.6:
             gaps.append(round(a_ * win / sr, 2))
-    return {"dur": round(n / sr, 3), "start": round(start, 3), "end": round(end, 3), "long_pauses_at": gaps}
+    return {
+        "dur": round(n / sr, 3),
+        "start": round(start, 3),
+        "end": round(end, 3),
+        "long_pauses_at": gaps,
+    }
 
 
 if __name__ == "__main__":

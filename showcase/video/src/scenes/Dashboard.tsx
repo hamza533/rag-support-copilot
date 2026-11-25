@@ -21,7 +21,8 @@ const K = D.kpiAnswered;
 const row = D.cards.filter((c) => c.y === K.y);
 const F0 = { x: (Math.min(...row.map((c) => c.x)) + Math.max(...row.map((c) => c.x + c.w))) / 2, y: K.y + K.h / 2, zoom: 1.52 };
 // full-bleed at zoom 1.0 (page edges never show); the page is 1920 wide, a little taller than 1080
-const F1 = { x: 960, y: 540, zoom: 1 }; // top-aligned: the app's top bar stays whole
+// bottom-aligned: ends on the unanswered-questions table (what the help content is missing)
+const F1 = { x: 960, y: D.pageH - 540, zoom: 1 };
 
 const camAt = (f: number) => {
   const p = ease(Math.min(1, Math.max(0, (f - HOLD) / (MOVE_END - HOLD))));
