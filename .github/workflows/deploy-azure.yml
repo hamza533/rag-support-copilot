@@ -1,0 +1,139 @@
+# Release deploy to the Azure production profile (deploy/azure/main.bicep).
+#
+# DISABLED BY DEFAULT. The job only runs when the repository variable
+# AZURE_DEPLOY_ENABLED is exactly "true". To enable it:
+#   1. Create a resource group and an Entra app registration (or user-assigned identity)
+#      with a federated credential for this repo, e.g. subject
+#      `repo:OWNER/REPO:environment:production`. Grant it "Contributor" and
+#      "Role Based Access Control Administrator" (or "User Access Administrator") on the
+#      resource group, because the template creates role assignments.
+#   2. Repository secrets:   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+#                            GEMINI_API_KEY, SESSION_SECRET, POSTGRES_ADMIN_PASSWORD,
+#                            optional SENTRY_DSN, LEAD_WEBHOOK_URL,
+#                            optional GHCR_PULL_TOKEN (PAT with read:packages; needed only
+#                            if the GHCR package is private).
+#   3. Repository variables: AZURE_RESOURCE_GROUP, ALLOWED_ORIGINS, ADMIN_ORIGIN,
+#                            optional AZURE_LOCATION, PRODUCT_NAME,
+#                            and finally AZURE_DEPLOY_ENABLED=true.
+#   4. Push a semantic version tag:  git tag v1.0.0 && git push origin v1.0.0
+# See deploy/azure/README.md for what gets created and what it costs.
+name: Deploy to Azure
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, push and deploy
+    if: vars.AZURE_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      IMAGE_NAME: rag-support-copilot
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute version and image reference
+        id: meta
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          owner="$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${owner}/${IMAGE_NAME}:${version}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.image }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Bicep
+        id: deploy
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          LOCATION: ${{ vars.AZURE_LOCATION }}
+          IMAGE: ${{ steps.meta.outputs.image }}
+          ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
+          ADMIN_ORIGIN: ${{ vars.ADMIN_ORIGIN }}
+          PRODUCT_NAME: ${{ vars.PRODUCT_NAME }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SESSION_SECRET: ${{ secrets.SESSION_SECRET }}
+          POSTGRES_ADMIN_PASSWORD: ${{ secrets.POSTGRES_ADMIN_PASSWORD }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          LEAD_WEBHOOK_URL: ${{ secrets.LEAD_WEBHOOK_URL }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+        run: |
+          set -euo pipefail
+          az bicep install
+          params=(
+            "image=${IMAGE}"
+            "allowedOrigins=${ALLOWED_ORIGINS}"
+            "adminOrigin=${ADMIN_ORIGIN}"
+            "geminiApiKey=${GEMINI_API_KEY}"
+            "sessionSecret=${SESSION_SECRET}"
+            "postgresAdminPassword=${POSTGRES_ADMIN_PASSWORD}"
+            "sentryDsn=${SENTRY_DSN}"
+            "leadWebhookUrl=${LEAD_WEBHOOK_URL}"
+          )
+          if [ -n "${LOCATION}" ]; then params+=("location=${LOCATION}"); fi
+          if [ -n "${PRODUCT_NAME}" ]; then params+=("productName=${PRODUCT_NAME}"); fi
+          if [ -n "${GHCR_PULL_TOKEN}" ]; then
+            params+=("registryServer=ghcr.io" "registryUsername=${GITHUB_REPOSITORY_OWNER}" "registryPassword=${GHCR_PULL_TOKEN}")
+          fi
+          api_fqdn="$(az deployment group create \
+            --resource-group "${RESOURCE_GROUP}" \
+            --name "rag-support-copilot-${GITHUB_REF_NAME}-${GITHUB_RUN_ATTEMPT}" \
+            --template-file deploy/azure/main.bicep \
+            --parameters "${params[@]}" \
+            --query properties.outputs.apiFqdn.value --output tsv)"
+          echo "api_fqdn=${api_fqdn}" >> "$GITHUB_OUTPUT"
+          echo "Deployed ${IMAGE} to https://${api_fqdn}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test /ready
+        env:
+          API_FQDN: ${{ steps.deploy.outputs.api_fqdn }}
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://${API_FQDN}/ready"; then exit 0; fi
+            echo "not ready yet (${i}/30)"; sleep 10
+          done
+          echo "API did not become ready" >&2
+          exit 1

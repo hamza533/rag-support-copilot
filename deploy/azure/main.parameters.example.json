@@ -1,0 +1,87 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "namePrefix": {
+      "value": "ragcopilot"
+    },
+    "environmentName": {
+      "value": "prod"
+    },
+    "image": {
+      "value": "ghcr.io/OWNER/rag-support-copilot:1.0.0"
+    },
+    "registryServer": {
+      "value": ""
+    },
+    "registryUsername": {
+      "value": ""
+    },
+    "allowedOrigins": {
+      "value": "https://www.example.com,https://admin.example.com"
+    },
+    "adminOrigin": {
+      "value": "https://admin.example.com"
+    },
+    "productName": {
+      "value": "FastAPI"
+    },
+    "llmModel": {
+      "value": "gemini-3.1-flash-lite"
+    },
+    "embeddingModel": {
+      "value": "gemini-embedding-001"
+    },
+    "embeddingDim": {
+      "value": 768
+    },
+    "reranker": {
+      "value": "off"
+    },
+    "rateLimitPerIp": {
+      "value": 20
+    },
+    "postgresAdminLogin": {
+      "value": "ragadmin"
+    },
+    "postgresSkuName": {
+      "value": "Standard_B1ms"
+    },
+    "postgresSkuTier": {
+      "value": "Burstable"
+    },
+    "postgresStorageSizeGB": {
+      "value": 32
+    },
+    "postgresBackupRetentionDays": {
+      "value": 14
+    },
+    "postgresGeoRedundantBackup": {
+      "value": false
+    },
+    "storageSkuName": {
+      "value": "Standard_LRS"
+    },
+    "apiMinReplicas": {
+      "value": 1
+    },
+    "apiMaxReplicas": {
+      "value": 5
+    },
+    "workerMinReplicas": {
+      "value": 1
+    },
+    "workerMaxReplicas": {
+      "value": 3
+    },
+    "enableWorkerQueueScaling": {
+      "value": true
+    },
+    "tags": {
+      "value": {
+        "owner": "platform-team",
+        "costCenter": "support"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget demo – plain page</title>
+  <style>
+    body { margin: 0; font: 16px/1.6 Georgia, serif; color: #222; background: #fafaf9; }
+    main { max-width: 680px; margin: 0 auto; padding: 48px 16px; }
+    code { background: #eee; padding: 1px 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Acme Docs (demo host page)</h1>
+    <p>This is a plain page that embeds the support widget. Start the API with
+      <code>docker compose up</code> so <code>http://localhost:8000/widget.js</code> is served,
+      then open this file in a browser (its origin must be in <code>ALLOWED_ORIGINS</code>, so
+      serve it over HTTP, for example <code>python -m http.server 5500 -d widget/demo</code>).</p>
+    <p>Click the button in the bottom-right corner and ask a question about the docs.</p>
+  </main>
+
+  <script src="http://localhost:8000/widget.js" data-bot-id="default" async></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "answer": {
+    "dur": 7.88,
+    "start": 0.28,
+    "end": 7.6,
+    "long_pauses_at": []
+  },
+  "brand": {
+    "dur": 7.76,
+    "start": 0.3,
+    "end": 7.48,
+    "long_pauses_at": []
+  },
+  "dashboard": {
+    "dur": 7.48,
+    "start": 0.36,
+    "end": 7.2,
+    "long_pauses_at": []
+  },
+  "idk": {
+    "dur": 9.48,
+    "start": 0.28,
+    "end": 9.14,
+    "long_pauses_at": []
+  },
+  "outro": {
+    "dur": 4.44,
+    "start": 0.28,
+    "end": 4.12,
+    "long_pauses_at": []
+  },
+  "problem": {
+    "dur": 10.341,
+    "start": 0.0,
+    "end": 10.36,
+    "long_pauses_at": []
+  },
+  "sources": {
+    "dur": 5.72,
+    "start": 0.3,
+    "end": 5.42,
+    "long_pauses_at": []
+  },
+  "trust": {
+    "dur": 8.48,
+    "start": 0.28,
+    "end": 8.08,
+    "long_pauses_at": []
+  }
+}

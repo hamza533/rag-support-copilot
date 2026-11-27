@@ -1,0 +1,60 @@
+# Render Blueprint for the public live demo (CONVENTIONS section 9).
+#   - One free Docker web service running the API with the embedded job worker
+#     (the free plan has no background workers). It also serves /widget.js.
+#   - Postgres is Neon (free plan, pgvector included), not a Render database.
+#   - The admin UI (Next.js) is deployed separately on Vercel with
+#     NEXT_PUBLIC_API_URL=https://<this-service>.onrender.com
+# The free plan sleeps when idle; the widget shows a "waking up the demo server" message.
+# Render sets PORT itself; docker/entrypoint.sh binds to it and runs migrations on start.
+# After the first deploy: run `python -m app.cli seed --reset` from the Render shell
+# (or `make seed-reset` against Neon) and create the admin with `python -m app.cli create-admin`.
+services:
+  - type: web
+    name: rag-support-copilot-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      # Neon pooled connection string from https://console.neon.tech, e.g.
+      # postgres://USER:PASSWORD@ep-xxx-pooler.REGION.aws.neon.tech/neondb?sslmode=require
+      # The app rewrites it to postgresql+asyncpg:// and sslmode -> ssl automatically.
+      - key: DATABASE_URL
+        sync: false
+      # Free-tier Gemini key: only synthetic/public demo data goes through it.
+      - key: GEMINI_API_KEY
+        sync: false
+      # python -c "import secrets;print(secrets.token_urlsafe(48))"
+      - key: SESSION_SECRET
+        sync: false
+      # Widget host pages, e.g. https://<project>.vercel.app,https://<this-service>.onrender.com
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # The Vercel admin UI origin, e.g. https://<project>.vercel.app (CORS allow-list)
+      - key: ADMIN_ORIGIN
+        sync: false
+      - key: WORKER_MODE
+        value: embedded
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEMO_DAILY_ANSWERS
+        value: "50"
+      - key: RERANKER
+        value: "off"
+      - key: COOKIE_SECURE
+        value: "true"
+      # Render's proxy appends one X-Forwarded-For hop.
+      - key: FORWARDED_HOPS
+        value: "1"
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-3.1-flash-lite
+      - key: EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: EMBEDDING_DIM
+        value: "768"
+      - key: RATE_LIMIT_PER_IP
+        value: "10"

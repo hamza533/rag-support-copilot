@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget demo – conflicting CSS</title>
+  <!--
+    A hostile host page: global resets and !important rules that would wreck a widget
+    living in the light DOM. The widget renders inside a Shadow DOM with :host{all:initial},
+    so it should look exactly the same here as on index.html.
+  -->
+  <style>
+    body, body * { all: unset; }
+    * { box-sizing: content-box !important; font-family: "Comic Sans MS", cursive !important;
+        line-height: 3 !important; letter-spacing: 2px !important; color: lime !important;
+        text-transform: uppercase !important; }
+    html { font-size: 30px !important; direction: rtl; }
+    body { display: block; padding: 24px; background: #202 !important; }
+    p, h1 { display: block; margin: 12px 0; }
+    div { display: inline !important; position: static !important; }
+    button { background: red !important; font-size: 40px !important; border: 6px solid yellow !important;
+             padding: 20px !important; border-radius: 0 !important; width: 300px !important; }
+    input, textarea { border: 5px dashed blue !important; background: pink !important; font-size: 36px !important; }
+    a { color: hotpink !important; text-decoration: line-through !important; }
+    ul, ol, li { list-style: none !important; padding: 0 !important; margin: 0 !important; }
+    svg { display: none !important; }
+    [role="dialog"] { display: none !important; }
+    [data-testid] { visibility: hidden !important; }
+    *::before { content: "X" !important; }
+    rsc-widget, #rsc-widget-host { display: none !important; opacity: .1 !important; transform: scale(.2) !important;
+                                   font-size: 50px !important; color: red !important; filter: blur(4px) !important; }
+  </style>
+</head>
+<body>
+  <h1>Conflicting CSS test page</h1>
+  <p>Every rule on this page tries to break the widget. The launcher should still appear in the
+    bottom-right corner and the chat should look normal.</p>
+  <div><button>Host page button</button></div>
+
+  <script src="http://localhost:8000/widget.js" data-bot-id="default" async></script>
+</body>
+</html>

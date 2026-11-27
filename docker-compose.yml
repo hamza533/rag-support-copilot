@@ -1,0 +1,111 @@
+# Local development: `docker compose up` (or `make dev`) with only .env filled in.
+#   API + embedded worker  http://localhost:8000   (OpenAPI docs at /docs)
+#   Admin UI               http://localhost:3000   (widget test page at /widget-test)
+#   Postgres + pgvector    localhost:5432
+# Production-like split worker:  WORKER_MODE=separate docker compose --profile worker up
+
+name: rag-support-copilot
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql+asyncpg://rag:rag@db:5432/rag
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+  LLM_MODEL: ${LLM_MODEL:-gemini-3.1-flash-lite}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+  EMBEDDING_DIM: ${EMBEDDING_DIM:-768}
+  EVAL_LLM_KEY: ${EVAL_LLM_KEY:-}
+  RERANKER: ${RERANKER:-off}
+  RETRIEVAL_TOP_K: ${RETRIEVAL_TOP_K:-8}
+  IDK_THRESHOLD: ${IDK_THRESHOLD:-0.30}
+  ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:8000}
+  ADMIN_ORIGIN: ${ADMIN_ORIGIN:-http://localhost:3000}
+  LEAD_WEBHOOK_URL: ${LEAD_WEBHOOK_URL:-}
+  SESSION_SECRET: ${SESSION_SECRET:-dev-only-change-me-0123456789}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  DEMO_MODE: ${DEMO_MODE:-false}
+  DEMO_DAILY_ANSWERS: ${DEMO_DAILY_ANSWERS:-50}
+  RATE_LIMIT_PER_IP: ${RATE_LIMIT_PER_IP:-20}
+  CRAWL_MAX_PAGES: ${CRAWL_MAX_PAGES:-200}
+  PRODUCT_NAME: ${PRODUCT_NAME:-FastAPI}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.0-pg16
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Throwaway database for `make test` (tmpfs, port 5433).
+  db-test:
+    image: pgvector/pgvector:0.8.0-pg16
+    profiles: ["test"]
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag_test
+    ports: ["5433:5432"]
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      args:
+        INSTALL_RERANKER: ${INSTALL_RERANKER:-false}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+    image: rag-support-copilot-api:${APP_VERSION:-dev}
+    environment:
+      <<: *api-env
+      WORKER_MODE: ${WORKER_MODE:-embedded}
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      # Eval results and the LLM-call cache are written back to the repo's eval/ folder.
+      - ./eval:/app/eval
+    restart: unless-stopped
+
+  worker:
+    image: rag-support-copilot-api:${APP_VERSION:-dev}
+    profiles: ["worker"]
+    command: ["worker"]
+    environment:
+      <<: *api-env
+      WORKER_MODE: separate
+      RUN_MIGRATIONS: "false"
+    depends_on:
+      api: {condition: service_healthy}
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ./admin
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["3000:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+
+volumes:
+  pgdata:
