@@ -142,6 +142,9 @@ export const authApi = {
   login: (email: string, password: string) =>
     request<LoginResponse>("/auth/login", { method: "POST", json: { email, password } }),
   logout: (csrf: string) => request<{ ok: boolean }>("/auth/logout", { method: "POST", csrf }),
+  /** Public demo only: is the password-free "Explore the demo" sign-in on? */
+  demoAvailable: () => request<{ available: boolean }>("/auth/demo"),
+  demoLogin: () => request<LoginResponse>("/auth/demo-login", { method: "POST" }),
 };
 
 // ------------------------------------------------------------------ admin endpoints

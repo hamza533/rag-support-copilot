@@ -1,10 +1,14 @@
 """Seed the Fernway showcase demo (run inside the demo API container).
 
-1. Upload the help-center pages in /tmp/helpcenter as sources (links on help.fernway.example,
-   a reserved .example domain) and wait until they are indexed.
+1. Upload the help-center pages in /tmp/helpcenter as sources and wait until they are indexed.
 2. Ask realistic customer questions through the public chat API, with feedback and one lead.
 
-Env: ADMIN_EMAIL, ADMIN_PASSWORD. Fictional store and people; nothing here is real customer data.
+Env: ADMIN_EMAIL, ADMIN_PASSWORD (an admin of this API; uploads need DEMO_MODE off), and optional
+SEED_API (default http://localhost:8000), SEED_ORIGIN (a widget origin in ALLOWED_ORIGINS, default
+http://localhost:8090) and SEED_CANONICAL (source link per page, default
+https://help.fernway.example/{stem}, a reserved .example domain; the live demo uses the deployed
+help site, e.g. https://<site>/help/{stem}.html). Fictional store and people; nothing here is
+real customer data.
 """
 
 import json
@@ -15,8 +19,9 @@ import time
 
 import httpx
 
-BASE = "http://localhost:8000"
-ORIGIN = {"Origin": "http://localhost:8090"}
+BASE = os.environ.get("SEED_API", "http://localhost:8000")
+ORIGIN = {"Origin": os.environ.get("SEED_ORIGIN", "http://localhost:8090")}
+CANONICAL = os.environ.get("SEED_CANONICAL", "https://help.fernway.example/{stem}")
 DOCS = pathlib.Path("/tmp/helpcenter")
 
 CONVS = [
@@ -47,7 +52,7 @@ def upload_docs(c: httpx.Client, h: dict[str, str]) -> None:
         r = c.post(
             f"{BASE}/api/admin/sources/upload",
             files={"file": (md.name, md.read_bytes(), "text/markdown")},
-            data={"canonical_url": f"https://help.fernway.example/{md.stem}"},
+            data={"canonical_url": CANONICAL.format(stem=md.stem)},
             headers=h,
         )
         r.raise_for_status()

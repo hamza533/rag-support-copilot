@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertCircle, Clock, Loader2, Send } from "lucide-react";
+import { AlertCircle, Clock, Loader2, Send, Sparkles } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,31 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<LoginError | null>(null);
+  const [demo, setDemo] = useState(false);
+
+  useEffect(() => {
+    authApi
+      .demoAvailable()
+      .then((r) => setDemo(r.available))
+      .catch(() => setDemo(false));
+  }, []);
+
+  async function exploreDemo() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await authApi.demoLogin();
+      router.replace(next);
+      router.refresh();
+    } catch (err) {
+      setError({
+        kind: err instanceof ApiError && err.status === 429 ? "rate_limited" : "other",
+        message: errorMessage(err),
+      });
+      setBusy(false);
+    }
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -63,6 +88,28 @@ export function LoginForm() {
         </div>
       </CardHeader>
       <CardContent>
+        {demo && (
+          <div className="mb-5 flex flex-col gap-2">
+            <Button
+              type="button"
+              className="w-full"
+              disabled={busy}
+              onClick={exploreDemo}
+              data-testid="demo-login"
+            >
+              <Sparkles className="size-4" aria-hidden />
+              Explore the demo dashboard
+            </Button>
+            <p className="text-muted-foreground text-center text-xs">
+              Read-only, no account needed. Customer contact details are hidden.
+            </p>
+            <div className="text-muted-foreground mt-3 flex items-center gap-3 text-xs">
+              <span className="bg-border h-px flex-1" />
+              or sign in
+              <span className="bg-border h-px flex-1" />
+            </div>
+          </div>
+        )}
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           {error && (
             <Alert
@@ -92,7 +139,7 @@ export function LoginForm() {
               type="email"
               autoComplete="username"
               required
-              autoFocus
+              autoFocus={!demo}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -113,9 +160,11 @@ export function LoginForm() {
             {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
             {busy ? "Signing in…" : "Sign in"}
           </Button>
-          <p className="text-muted-foreground text-center text-xs">
-            Accounts are created by an admin (first admin: <code>make create-admin</code>).
-          </p>
+          {!demo && (
+            <p className="text-muted-foreground text-center text-xs">
+              Accounts are created by an admin (first admin: <code>make create-admin</code>).
+            </p>
+          )}
         </form>
       </CardContent>
     </Card>
