@@ -92,7 +92,7 @@ test("mounts into an open shadow root on #rsc-widget-host", () => {
   assert.ok(panel.getAttribute("aria-label"));
   assert.equal(panel.hidden, true);
   assert.equal(root.querySelector(".msgs")?.getAttribute("aria-live"), "polite");
-  assert.ok(root.textContent?.includes("Document-verified citations"));
+  assert.ok(root.textContent?.includes("Every answer links to its source"));
 });
 
 test("opening wakes the server, loads config and focuses the input", async () => {
