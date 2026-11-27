@@ -1,7 +1,7 @@
 # API + worker image. Multi-stage: build widget.js with Node, then a slim Python runtime.
 # Base images are pinned by tag; Dependabot keeps them current.
 
-FROM node:22.12.0-bookworm-slim AS widget
+FROM node:26.13.1-bookworm-slim AS widget
 WORKDIR /widget
 COPY widget/package.json widget/package-lock.json ./
 # Optional registry mirror for slow or restricted networks (default: registry.npmjs.org).
