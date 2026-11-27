@@ -14,6 +14,7 @@
 - On GitHub (private): `hamza533/rag-support-copilot`, branches `main` and `feat/mvp`; CI green (all 6 jobs) after pinning trivy-action and applying Debian security updates in the image.
 - Showcase: 9 portfolio images (`showcase/screenshots/portfolio/`, Upwork 4:3 + 16:9 cover) and a Remotion video (`showcase/video/`, spec in its SPEC.md), all from real screenshots of the local stack with demo data.
 - Fixes found while making them: a question and its answer shared one timestamp (transcript and follow-up history could put the answer first); admin transcripts showed raw Markdown; the widget composer showed two focus rings.
+- Showcase v2 (2026-11-25): narrated, problem-first video for non-technical buyers on a fictional store, "Fernway" (separate `docker compose -p rsc-demo` copy; help pages in `showcase/demo/`); widget, dashboard and sources copy rewritten in plain language; portfolio images recaptured. Video and screenshots are packed by hand into `showcase/dist/` (git-ignored).
 
 **Not yet verified**
 - The eval test set is still unreviewed by a human, and the reranker setup is unmeasured.
@@ -23,7 +24,7 @@
 
 **Next**
 1. Hand-review `eval/testset.jsonl`, then re-run `make eval` (cached calls are reused; only changed questions cost quota) and decide `RETRIEVAL_MODE` (see DECISIONS.md).
-2. Open the PR `feat/mvp` → `main` and merge.
+2. Review and merge PR #1 (`feat/mvp` → `main`).
 3. Deploy the demo (Render + Neon + Vercel) and draft the Upwork case study (portfolio images and video are ready in `showcase/`).
 
 ## Blockers / open questions
@@ -50,3 +51,4 @@ Expected: `/health` → `{"status":"ok"}`, `/ready` → `{"status":"ready"}`; ht
 - 2026-11-20 – Claude Code (desktop) – Switched default model to gemini-3.1-flash-lite (2.5 Flash closed to new keys); started the Gemini eval (9/120 runs on day 1, injection 3/3); daily resume task.
 - 2026-11-21 – Claude Code (desktop) – Eval completed via the daily task; README results, calibrated IDK_THRESHOLD 0.30, decisions recorded.
 - 2026-11-23/24 – Claude Code (desktop) – Pushed to GitHub, fixed CI (Trivy pin, Debian CVEs); fixed message ordering, admin Markdown and composer focus ring; portfolio screenshots and the Remotion showcase video.
+- 2026-11-25/27 – Claude Code (desktop) – Showcase v2: plain-language product copy, Fernway demo help center, warm narrated video (Gemini TTS), recaptured portfolio images, portfolio zip; ruff fixes for the showcase scripts.
