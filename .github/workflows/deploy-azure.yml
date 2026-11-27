@@ -45,7 +45,7 @@ jobs:
     env:
       IMAGE_NAME: rag-support-copilot
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Compute version and image reference
         id: meta
