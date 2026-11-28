@@ -30,9 +30,8 @@ services:
       # Free-tier Gemini key: only synthetic/public demo data goes through it.
       - key: GEMINI_API_KEY
         sync: false
-      # python -c "import secrets;print(secrets.token_urlsafe(48))"
       - key: SESSION_SECRET
-        sync: false
+        generateValue: true  # Render creates a random secret
       # Widget host pages: the Fernway demo site and the admin's /widget-test page.
       - key: ALLOWED_ORIGINS
         value: https://fernway-help-demo.vercel.app,https://rag-support-copilot-admin.vercel.app
