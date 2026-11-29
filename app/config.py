@@ -78,6 +78,9 @@ class Settings(BaseSettings):
     # Demo mode
     demo_mode: bool = False
     demo_daily_answers: int = 50
+    # Editor account visitors can open without a password ("Explore the demo" on the login
+    # page). Only used when DEMO_MODE is on; lead names and emails are masked for it.
+    demo_viewer_email: str = ""
 
     @field_validator("embedding_dim")
     @classmethod

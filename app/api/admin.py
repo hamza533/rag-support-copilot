@@ -73,6 +73,39 @@ async def login(body: LoginIn, request: Request, response: Response, session: DB
     return {"user": user_out(user), "csrf_token": csrf, "demo_mode": s.demo_mode}
 
 
+def _demo_viewer_enabled() -> bool:
+    s = get_settings()
+    return s.demo_mode and bool(s.demo_viewer_email)
+
+
+def is_demo_viewer(user: User) -> bool:
+    return _demo_viewer_enabled() and user.email.lower() == get_settings().demo_viewer_email.lower()
+
+
+@router.get("/auth/demo")
+async def demo_available() -> dict[str, bool]:
+    """Whether the login page offers "Explore the demo" (public demo only)."""
+    return {"available": _demo_viewer_enabled()}
+
+
+@router.post("/auth/demo-login")
+async def demo_login(request: Request, response: Response, session: DB) -> dict[str, Any]:
+    """Sign in as the read-only demo viewer. Public demo only; never an admin account."""
+    s = get_settings()
+    if not _demo_viewer_enabled():
+        raise HTTPException(404, "Not found")
+    ip = ratelimit.client_ip(request)
+    if not await ratelimit.hit(f"login:demo:{ip}", 900, s.login_attempts_per_15m * 4):
+        raise HTTPException(429, "Too many sign-in attempts. Try again in 15 minutes.")
+    user = await session.scalar(
+        select(User).where(func.lower(User.email) == s.demo_viewer_email.lower())
+    )
+    if user is None or not user.is_active or user.role != "editor":
+        raise HTTPException(503, "The demo account isn't set up yet.")
+    csrf = await start_session(session, user, response)
+    return {"user": user_out(user), "csrf_token": csrf, "demo_mode": s.demo_mode}
+
+
 @router.post("/auth/logout")
 async def logout(
     request: Request,
@@ -394,18 +427,31 @@ async def get_conversation(
 # --------------------------------------------------------------------------- leads
 
 
+def mask_email(email: str) -> str:
+    local, _, domain = email.partition("@")
+    return f"{local[:1]}•••@{domain}" if domain else "•••"
+
+
+def mask_name(name: str | None) -> str | None:
+    if not name:
+        return name
+    return " ".join(f"{part[:1]}." for part in name.split())
+
+
 @router.get("/admin/leads")
-async def list_leads(_auth: Editor, session: DB, limit: int = 100) -> list[dict[str, Any]]:
+async def list_leads(auth: Editor, session: DB, limit: int = 100) -> list[dict[str, Any]]:
     rows = (
         await session.scalars(
             select(Lead).order_by(Lead.created_at.desc()).limit(max(1, min(limit, 500)))
         )
     ).all()
+    # Public demo visitors see the shape of a lead, not someone else's contact details.
+    masked = is_demo_viewer(auth.user)
     return [
         {
             "id": str(x.id),
-            "name": x.name,
-            "email": x.email,
+            "name": mask_name(x.name) if masked else x.name,
+            "email": mask_email(x.email) if masked else x.email,
             "question": x.question,
             "conversation_id": str(x.conversation_id) if x.conversation_id else None,
             "created_at": x.created_at,

@@ -4,10 +4,12 @@
 #   - Postgres is Neon (free plan, pgvector included), not a Render database.
 #   - The admin UI (Next.js) is deployed separately on Vercel with
 #     NEXT_PUBLIC_API_URL=https://<this-service>.onrender.com
+#   - The Fernway demo help site (showcase/demo/site) is a static Vercel project; it loads
+#     widget.js from this service.
 # The free plan sleeps when idle; the widget shows a "waking up the demo server" message.
 # Render sets PORT itself; docker/entrypoint.sh binds to it and runs migrations on start.
-# After the first deploy: run `python -m app.cli seed --reset` from the Render shell
-# (or `make seed-reset` against Neon) and create the admin with `python -m app.cli create-admin`.
+# Demo data: DEMO_MODE blocks admin changes here, so seed from a local container pointed at
+# Neon (README, "Live demo"). The free plan has no shell.
 services:
   - type: web
     name: rag-support-copilot-api
@@ -16,25 +18,31 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    autoDeploy: false
+    region: virginia
+    autoDeploy: true
     envVars:
-      # Neon pooled connection string from https://console.neon.tech, e.g.
-      # postgres://USER:PASSWORD@ep-xxx-pooler.REGION.aws.neon.tech/neondb?sslmode=require
+      # Neon DIRECT connection string (not the -pooler host: asyncpg's statement cache, the
+      # migration advisory lock and per-session search settings need a real session), e.g.
+      # postgres://USER:PASSWORD@ep-xxx.us-east-1.aws.neon.tech/neondb?sslmode=require
       # The app rewrites it to postgresql+asyncpg:// and sslmode -> ssl automatically.
       - key: DATABASE_URL
         sync: false
       # Free-tier Gemini key: only synthetic/public demo data goes through it.
       - key: GEMINI_API_KEY
         sync: false
-      # python -c "import secrets;print(secrets.token_urlsafe(48))"
       - key: SESSION_SECRET
-        sync: false
-      # Widget host pages, e.g. https://<project>.vercel.app,https://<this-service>.onrender.com
+        generateValue: true  # Render creates a random secret
+      # Widget host pages: the Fernway demo site and the admin's /widget-test page.
       - key: ALLOWED_ORIGINS
-        sync: false
-      # The Vercel admin UI origin, e.g. https://<project>.vercel.app (CORS allow-list)
+        value: https://fernway-help-demo.vercel.app,https://rag-support-copilot-admin.vercel.app
+      # The Vercel admin UI origin (CORS allow-list)
       - key: ADMIN_ORIGIN
-        sync: false
+        value: https://rag-support-copilot-admin.vercel.app
+      - key: PRODUCT_NAME
+        value: Fernway
+      # "Explore the demo dashboard" signs visitors in as this editor account (read-only).
+      - key: DEMO_VIEWER_EMAIL
+        value: demo@fernway.example
       - key: WORKER_MODE
         value: embedded
       - key: DEMO_MODE

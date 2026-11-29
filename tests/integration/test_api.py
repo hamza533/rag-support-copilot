@@ -342,6 +342,42 @@ async def test_demo_mode_blocks_admin_changes(
     assert (await client.get("/api/admin/stats")).status_code == 200
 
 
+async def test_demo_viewer_login_is_read_only_and_masks_leads(
+    client: httpx.AsyncClient, settings: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # off unless DEMO_MODE and DEMO_VIEWER_EMAIL are both set
+    assert (await client.get("/api/auth/demo")).json() == {"available": False}
+    assert (await client.post("/api/auth/demo-login")).status_code == 404
+    monkeypatch.setattr(settings, "demo_mode", True)
+    monkeypatch.setattr(settings, "demo_viewer_email", "Demo@Example.com")
+    assert (await client.get("/api/auth/demo")).json() == {"available": True}
+    # configured but no such account yet
+    assert (await client.post("/api/auth/demo-login")).status_code == 503
+    async with session_scope() as s:
+        s.add(User(email="demo@example.com", password_hash="x", role="admin", is_active=True))
+    # never signs anyone in as an admin
+    assert (await client.post("/api/auth/demo-login")).status_code == 503
+    async with session_scope() as s:
+        await s.execute(User.__table__.update().values(role="editor"))
+    r = await client.post(
+        "/api/leads",
+        headers=ORIGIN,
+        json={"name": "Ada Lovelace", "email": "ada@example.com", "question": "Do you ship?"},
+    )
+    assert r.status_code == 201
+    r = await client.post("/api/auth/demo-login")
+    assert r.status_code == 200 and r.json()["user"]["role"] == "editor"
+    csrf = r.json()["csrf_token"]
+    lead = (await client.get("/api/admin/leads")).json()[0]
+    assert lead["name"] == "A. L." and lead["email"] == "a•••@example.com"
+    assert lead["question"] == "Do you ship?"
+    assert (await client.get("/api/admin/users")).status_code == 403
+    r = await client.post(
+        "/api/admin/sources/url", json={"url": "https://x.test/"}, headers={"X-CSRF-Token": csrf}
+    )
+    assert r.status_code == 403
+
+
 async def test_health_and_ready(client: httpx.AsyncClient) -> None:
     assert (await client.get("/health")).json() == {"status": "ok"}
     r = await client.get("/ready")
