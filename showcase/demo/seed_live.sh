@@ -3,7 +3,7 @@
 # read-only demo viewer. The public API runs with DEMO_MODE=true (no uploads), so this runs the
 # API image locally against Neon with demo mode off, then stops it.
 #
-#   NEON_ENV=.env.neon SITE=https://rag-support-copilot-admin.vercel.app sh showcase/demo/seed_live.sh
+#   NEON_ENV=.env.neon SITE=https://rag-support-copilot-sandy.vercel.app sh showcase/demo/seed_live.sh
 #
 # .env.neon (git-ignored) holds DATABASE_URL=<Neon direct connection string>; GEMINI_API_KEY comes
 # from .env. Re-running adds a second copy of the conversations; reset first with
@@ -11,7 +11,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 : "${NEON_ENV:=.env.neon}"
-: "${SITE:?set SITE to the deployed admin app (serves the store at /demo), e.g. https://rag-support-copilot-admin.vercel.app}"
+: "${SITE:?set SITE to the deployed admin app (serves the store at /demo), e.g. https://rag-support-copilot-sandy.vercel.app}"
 IMAGE="${IMAGE:-rag-support-copilot-api:dev}"
 NAME=rsc-seed-live
 

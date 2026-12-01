@@ -34,10 +34,10 @@ services:
         generateValue: true  # Render creates a random secret
       # Widget host pages: the Fernway demo store (/demo) and /widget-test, both on the admin app.
       - key: ALLOWED_ORIGINS
-        value: https://rag-support-copilot-admin.vercel.app
+        value: https://rag-support-copilot-sandy.vercel.app
       # The Vercel admin UI origin (CORS allow-list)
       - key: ADMIN_ORIGIN
-        value: https://rag-support-copilot-admin.vercel.app
+        value: https://rag-support-copilot-sandy.vercel.app
       - key: PRODUCT_NAME
         value: Fernway
       # "Explore the demo dashboard" signs visitors in as this editor account (read-only).

@@ -114,7 +114,7 @@ In demo mode, `DEMO_VIEWER_EMAIL` names an editor account that the login page's 
 **Seeding the live database.** The public API refuses uploads in demo mode, so the seed runs the API image locally against Neon: put `DATABASE_URL=<Neon direct connection string>` in `.env.neon` (git-ignored), then
 
 ```bash
-SITE=https://rag-support-copilot-admin.vercel.app sh showcase/demo/seed_live.sh          # add --reset to start over
+SITE=https://rag-support-copilot-sandy.vercel.app sh showcase/demo/seed_live.sh          # add --reset to start over
 ```
 
 It runs migrations, indexes the help center (source links point at the live article pages), asks a few customer questions with feedback and one fictional lead, creates the demo viewer, and switches off its own temporary admin.
