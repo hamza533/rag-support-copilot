@@ -95,7 +95,9 @@ async def demo_login(request: Request, response: Response, session: DB) -> dict[
     if not _demo_viewer_enabled():
         raise HTTPException(404, "Not found")
     ip = ratelimit.client_ip(request)
-    if not await ratelimit.hit(f"login:demo:{ip}", 900, s.login_attempts_per_15m * 4):
+    # Behind the admin UI's server-side proxy every visitor shares the proxy's IP, so this
+    # limit is generous: it only stops runaway loops (the account is read-only).
+    if not await ratelimit.hit(f"login:demo:{ip}", 900, s.login_attempts_per_15m * 40):
         raise HTTPException(429, "Too many sign-in attempts. Try again in 15 minutes.")
     user = await session.scalar(
         select(User).where(func.lower(User.email) == s.demo_viewer_email.lower())

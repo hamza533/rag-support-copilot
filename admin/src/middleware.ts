@@ -17,7 +17,9 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Public: sign-in, the widget test pages, the API proxy (it must stream uploads untouched),
-  // health check and Next's own assets.
-  matcher: ["/((?!login|widget-test|api/|healthz|_next/|__next|favicon\\.ico|robots\\.txt).*)"],
+  // Public: sign-in, the widget test pages, the demo store (/demo), the API proxy (it must
+  // stream uploads untouched), health check and Next's own assets.
+  matcher: [
+    "/((?!login|widget-test|demo|api/|healthz|_next/|__next|favicon\\.ico|robots\\.txt).*)",
+  ],
 };

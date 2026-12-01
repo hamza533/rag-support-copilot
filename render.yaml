@@ -4,7 +4,7 @@
 #   - Postgres is Neon (free plan, pgvector included), not a Render database.
 #   - The admin UI (Next.js) is deployed separately on Vercel with
 #     NEXT_PUBLIC_API_URL=https://<this-service>.onrender.com
-#   - The Fernway demo help site (showcase/demo/site) is a static Vercel project; it loads
+#   - The Fernway demo store is served by the admin app at /demo (admin/public/demo); it loads
 #     widget.js from this service.
 # The free plan sleeps when idle; the widget shows a "waking up the demo server" message.
 # Render sets PORT itself; docker/entrypoint.sh binds to it and runs migrations on start.
@@ -32,9 +32,9 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true  # Render creates a random secret
-      # Widget host pages: the Fernway demo site and the admin's /widget-test page.
+      # Widget host pages: the Fernway demo store (/demo) and /widget-test, both on the admin app.
       - key: ALLOWED_ORIGINS
-        value: https://fernway-help-demo.vercel.app,https://rag-support-copilot-admin.vercel.app
+        value: https://rag-support-copilot-admin.vercel.app
       # The Vercel admin UI origin (CORS allow-list)
       - key: ADMIN_ORIGIN
         value: https://rag-support-copilot-admin.vercel.app

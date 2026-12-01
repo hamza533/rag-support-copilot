@@ -1,9 +1,8 @@
 // Loads the Support Copilot widget from the demo API and links the demo dashboard.
-// Locally (make the demo stack, page on :8090) it uses the local API and admin.
+// Served by the admin app at /demo; locally it uses the API on :8000.
 (function () {
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var API = local ? "http://localhost:8000" : "https://rag-support-copilot-api.onrender.com";
-  var ADMIN = local ? "http://localhost:3000" : "https://rag-support-copilot-admin.vercel.app";
 
   var s = document.createElement("script");
   s.src = API + "/widget.js";
@@ -14,7 +13,7 @@
   var note = document.querySelector(".demo-note");
   if (note) {
     var a = document.createElement("a");
-    a.href = ADMIN + "/login";
+    a.href = "/login";
     a.textContent = "See the admin dashboard";
     note.appendChild(document.createTextNode(" · "));
     note.appendChild(a);

@@ -5,9 +5,9 @@
 
 Env: ADMIN_EMAIL, ADMIN_PASSWORD (an admin of this API; uploads need DEMO_MODE off), and optional
 SEED_API (default http://localhost:8000), SEED_ORIGIN (a widget origin in ALLOWED_ORIGINS, default
-http://localhost:8090) and SEED_CANONICAL (source link per page, default
+http://localhost:3000) and SEED_CANONICAL (source link per page, default
 https://help.fernway.example/{stem}, a reserved .example domain; the live demo uses the deployed
-help site, e.g. https://<site>/help/{stem}.html). Fictional store and people; nothing here is
+store, e.g. https://<admin>/demo/help/{stem}.html). Fictional store and people; nothing here is
 real customer data.
 """
 
@@ -20,7 +20,7 @@ import time
 import httpx
 
 BASE = os.environ.get("SEED_API", "http://localhost:8000")
-ORIGIN = {"Origin": os.environ.get("SEED_ORIGIN", "http://localhost:8090")}
+ORIGIN = {"Origin": os.environ.get("SEED_ORIGIN", "http://localhost:3000")}
 CANONICAL = os.environ.get("SEED_CANONICAL", "https://help.fernway.example/{stem}")
 DOCS = pathlib.Path("/tmp/helpcenter")
 
