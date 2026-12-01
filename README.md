@@ -105,8 +105,7 @@ A fictional store, **Fernway**, with the assistant on its help center. All free 
 
 | Part | Host | Notes |
 |---|---|---|
-| Fernway help site (`showcase/demo/site`) | Vercel, static | Loads `widget.js` from the API. Article pages come from `showcase/demo/helpcenter/*.md` via `build_site.py`. |
-| Admin dashboard (`admin/`) | Vercel, Next.js | `NEXT_PUBLIC_API_URL` = the Render URL. "Explore the demo dashboard" signs visitors in read-only. |
+| Admin dashboard (`admin/`) + Fernway store at `/demo` (`admin/public/demo`) | Vercel, Next.js (one project) | `NEXT_PUBLIC_API_URL` = the Render URL. "Explore the demo dashboard" signs visitors in read-only. The store's static pages load `widget.js` from the API; article pages come from `showcase/demo/helpcenter/*.md` via `build_site.py`. |
 | API + embedded worker | Render, Docker ([`render.yaml`](render.yaml)) | `DEMO_MODE=true`: per-IP rate limit, daily answer cap (`DEMO_DAILY_ANSWERS`), no admin changes. Sleeps when idle; the widget shows "Waking up the demo server…". |
 | Postgres + pgvector | Neon | Use the **direct** connection string, not the `-pooler` one. |
 
@@ -115,7 +114,7 @@ In demo mode, `DEMO_VIEWER_EMAIL` names an editor account that the login page's 
 **Seeding the live database.** The public API refuses uploads in demo mode, so the seed runs the API image locally against Neon: put `DATABASE_URL=<Neon direct connection string>` in `.env.neon` (git-ignored), then
 
 ```bash
-SITE=https://fernway-help-demo.vercel.app sh showcase/demo/seed_live.sh          # add --reset to start over
+SITE=https://rag-support-copilot-admin.vercel.app sh showcase/demo/seed_live.sh          # add --reset to start over
 ```
 
 It runs migrations, indexes the help center (source links point at the live article pages), asks a few customer questions with feedback and one fictional lead, creates the demo viewer, and switches off its own temporary admin.

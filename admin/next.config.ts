@@ -64,7 +64,14 @@ const nextConfig: NextConfig = {
       { source: "/:path*", headers: securityHeaders(false) },
       { source: "/widget-test", headers: securityHeaders(true) },
       { source: "/widget-test/:path*", headers: securityHeaders(true) },
+      // The Fernway demo store (public/demo): static pages with the widget embedded.
+      { source: "/demo", headers: securityHeaders(true) },
+      { source: "/demo/:path*", headers: securityHeaders(true) },
     ];
+  },
+  async rewrites() {
+    // public/ has no directory index: /demo serves the store's home page.
+    return [{ source: "/demo", destination: "/demo/index.html" }];
   },
 };
 

@@ -101,7 +101,13 @@ export function LoginForm() {
               Explore the demo dashboard
             </Button>
             <p className="text-muted-foreground text-center text-xs">
-              Read-only, no account needed. Customer contact details are hidden.
+              Read-only, no account needed. Customer contact details are hidden.{" "}
+              <a
+                href="/demo"
+                className="text-primary font-medium underline-offset-2 hover:underline"
+              >
+                Or try the chat on the demo store
+              </a>
             </p>
             <div className="text-muted-foreground mt-3 flex items-center gap-3 text-xs">
               <span className="bg-border h-px flex-1" />

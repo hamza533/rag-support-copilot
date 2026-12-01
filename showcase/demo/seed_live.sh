@@ -3,7 +3,7 @@
 # read-only demo viewer. The public API runs with DEMO_MODE=true (no uploads), so this runs the
 # API image locally against Neon with demo mode off, then stops it.
 #
-#   NEON_ENV=.env.neon SITE=https://fernway-help-demo.vercel.app sh showcase/demo/seed_live.sh
+#   NEON_ENV=.env.neon SITE=https://rag-support-copilot-admin.vercel.app sh showcase/demo/seed_live.sh
 #
 # .env.neon (git-ignored) holds DATABASE_URL=<Neon direct connection string>; GEMINI_API_KEY comes
 # from .env. Re-running adds a second copy of the conversations; reset first with
@@ -11,7 +11,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 : "${NEON_ENV:=.env.neon}"
-: "${SITE:?set SITE to the deployed Fernway help site, e.g. https://fernway-help-demo.vercel.app}"
+: "${SITE:?set SITE to the deployed admin app (serves the store at /demo), e.g. https://rag-support-copilot-admin.vercel.app}"
 IMAGE="${IMAGE:-rag-support-copilot-api:dev}"
 NAME=rsc-seed-live
 
@@ -50,7 +50,7 @@ docker exec -e ADMIN_PASSWORD="$(docker exec "$NAME" python -c "import secrets;p
 
 docker cp showcase/demo/helpcenter "$NAME":/tmp/helpcenter
 docker exec -i -e ADMIN_EMAIL=seed@fernway.example -e ADMIN_PASSWORD="$PW" \
-  -e SEED_ORIGIN="$SITE" -e SEED_CANONICAL="$SITE/help/{stem}.html" \
+  -e SEED_ORIGIN="$SITE" -e SEED_CANONICAL="$SITE/demo/help/{stem}.html" \
   "$NAME" python - < showcase/demo/seed_demo.py
 
 # The seed admin is only needed above: switch it off.
