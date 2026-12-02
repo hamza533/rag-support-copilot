@@ -101,6 +101,10 @@ Seeds the corpus plus a prompt-injection test page, runs the three setups, judge
 - **Free-tier limits**: Gemini free tier has per-minute and per-day caps, and Google may use free-tier data to improve its products, so only public or synthetic data goes through it. Render free sleeps when idle (~1 min cold start); Neon free is 0.5 GB storage.
 
 ## Live demo
+- **Store with the assistant:** https://rag-support-copilot-sandy.vercel.app/demo (ask about refunds, shipping to Canada, or gift wrapping to see "I don't know")
+- **Dashboard (read-only):** https://rag-support-copilot-sandy.vercel.app/login → "Explore the demo dashboard"
+- The API sleeps when idle; the first question can take up to a minute while it wakes.
+
 A fictional store, **Fernway**, with the assistant on its help center. All free plans:
 
 | Part | Host | Notes |

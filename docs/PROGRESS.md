@@ -16,6 +16,8 @@
 - Fixes found while making them: a question and its answer shared one timestamp (transcript and follow-up history could put the answer first); admin transcripts showed raw Markdown; the widget composer showed two focus rings.
 - Showcase v2 (2026-11-25): narrated, problem-first video for non-technical buyers on a fictional store, "Fernway" (separate `docker compose -p rsc-demo` copy; help pages in `showcase/demo/`); widget, dashboard and sources copy rewritten in plain language; portfolio images recaptured. Video and screenshots are packed by hand into `showcase/dist/` (git-ignored).
 
+- Live demo (2026-12-02), all free plans: dashboard + Fernway store on Vercel (https://rag-support-copilot-sandy.vercel.app, store at `/demo`), API on Render (https://rag-support-copilot-api.onrender.com, Virginia, `DEMO_MODE=true`), Postgres on Neon (project `rag-support-copilot`, US East 1, direct connection). Seeded with `showcase/demo/seed_live.sh`. Verified end to end: cited answer with a link to the live article, read-only demo dashboard, masked leads.
+
 **Not yet verified**
 - The eval test set is still unreviewed by a human, and the reranker setup is unmeasured.
 - Locally the e2e ran with Playwright 1.49.1 (the pinned 1.65.1 browser image couldn't be pulled on this network); CI runs the pinned version and passes.
@@ -24,8 +26,8 @@
 
 **Next**
 1. Hand-review `eval/testset.jsonl`, then re-run `make eval` (cached calls are reused; only changed questions cost quota) and decide `RETRIEVAL_MODE` (see DECISIONS.md).
-2. Review and merge PR #1 (`feat/mvp` → `main`).
-3. Deploy the demo (Render + Neon + Vercel) and draft the Upwork case study (portfolio images and video are ready in `showcase/`).
+2. Draft the Upwork case study with the live demo links, the video and the portfolio images (`showcase/`).
+3. Optional: hide the per-answer token/cost line in the widget for non-technical visitors.
 
 ## Blockers / open questions
 - SPEC §4 says "Ragas"; we implement the Ragas metric definitions ourselves (DECISIONS.md). Confirm that's acceptable.
@@ -52,3 +54,4 @@ Expected: `/health` → `{"status":"ok"}`, `/ready` → `{"status":"ready"}`; ht
 - 2026-11-21 – Claude Code (desktop) – Eval completed via the daily task; README results, calibrated IDK_THRESHOLD 0.30, decisions recorded.
 - 2026-11-23/24 – Claude Code (desktop) – Pushed to GitHub, fixed CI (Trivy pin, Debian CVEs); fixed message ordering, admin Markdown and composer focus ring; portfolio screenshots and the Remotion showcase video.
 - 2026-11-25/27 – Claude Code (desktop) – Showcase v2: plain-language product copy, Fernway demo help center, warm narrated video (Gemini TTS), recaptured portfolio images, portfolio zip; ruff fixes for the showcase scripts.
+- 2026-11-28/12-02 – Claude Code (desktop) – Live demo: Neon + Render + one Vercel project; read-only demo dashboard login with masked leads; Fernway store at /demo with article pages; seed_live.sh; verified end to end.
