@@ -4,7 +4,7 @@
 
 **A support chatbot that answers from your docs with verified citations, admits when it doesn't know, and comes with measured accuracy.**
 
-[Live demo](#live-demo) · [Architecture](docs/architecture.md)
+[Live demo](#live-demo) · [Architecture](docs/architecture.md) · [Case study](docs/case-study.md)
 
 ## What it does
 - **Answers only from your content**: PDFs, Word files, Markdown/TXT and website pages (crawled from a URL or sitemap, one domain, `robots.txt` respected).
