@@ -16,7 +16,7 @@ RUN --mount=type=cache,target=/root/.npm \
 COPY widget/ ./
 RUN npm run build -- --outfile=/out/widget.js && npm run size -- /out/widget.js
 
-FROM ghcr.io/astral-sh/uv:0.5.11-python3.12-bookworm-slim AS build
+FROM ghcr.io/astral-sh/uv:0.9.30-python3.12-bookworm-slim AS build
 ARG INSTALL_RERANKER=false
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
@@ -32,7 +32,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     if [ "$INSTALL_RERANKER" = "true" ]; then EXTRA="--extra reranker"; else EXTRA=""; fi; \
     uv sync --frozen --no-dev $EXTRA
 
-FROM python:3.12.8-slim-bookworm AS runtime
+FROM python:3.15.2-slim-bookworm AS runtime
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH="/app/.venv/bin:$PATH" \
     HF_HOME=/app/.cache/huggingface
 # The pinned Python tag freezes its Debian point release; pull in Debian security fixes
