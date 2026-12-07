@@ -4,7 +4,7 @@
 
 **A support chatbot that answers from your docs with verified citations, admits when it doesn't know, and comes with measured accuracy.**
 
-[Live demo](#live-demo) · [2-min video](#) · [Architecture](docs/architecture.md)
+[Live demo](#live-demo) · [Architecture](docs/architecture.md)
 
 ## What it does
 - **Answers only from your content**: PDFs, Word files, Markdown/TXT and website pages (crawled from a URL or sitemap, one domain, `robots.txt` respected).
@@ -135,7 +135,7 @@ The production profile is Azure, in Bicep under [`deploy/azure/`](deploy/azure/R
 - Uploaded files live in Postgres; moving them to Blob Storage (already provisioned in Azure) is the next step for large corpora.
 - One bot per deployment (`bot_id` is reserved for multi-bot).
 - The test set still needs a hand check; the reranker setup hasn't been measured.
-- Demo GIF, video and the live demo are still to do.
+- Demo GIF and video are still to do.
 
 ## License
 MIT. See [LICENSE](LICENSE). The demo corpus is the FastAPI documentation (MIT), see [sample_data/SOURCES.md](sample_data/SOURCES.md).
