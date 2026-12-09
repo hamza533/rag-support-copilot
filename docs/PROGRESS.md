@@ -55,3 +55,4 @@ Expected: `/health` → `{"status":"ok"}`, `/ready` → `{"status":"ready"}`; ht
 - 2026-11-23/24 – Claude Code (desktop) – Pushed to GitHub, fixed CI (Trivy pin, Debian CVEs); fixed message ordering, admin Markdown and composer focus ring; portfolio screenshots and the Remotion showcase video.
 - 2026-11-25/27 – Claude Code (desktop) – Showcase v2: plain-language product copy, Fernway demo help center, warm narrated video (Gemini TTS), recaptured portfolio images, portfolio zip; ruff fixes for the showcase scripts.
 - 2026-11-28/12-02 – Claude Code (desktop) – Live demo: Neon + Render + one Vercel project; read-only demo dashboard login with masked leads; Fernway store at /demo with article pages; seed_live.sh; verified end to end.
+- 2026-12-09 – Claude Code (desktop) – Committed the portfolio pack (final video with and without music, 8 screenshots) to showcase/portfolio-kit/ and linked it from the README.
