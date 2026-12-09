@@ -1,10 +1,10 @@
 # RAG Support Copilot
 
-<!-- demo GIF goes here: docs/images/demo.gif (not recorded yet) -->
+[![Support Copilot: 71-second showcase video](showcase/portfolio-kit/Screenshots/01-cover-16x9.png)](showcase/portfolio-kit/)
 
 **A support chatbot that answers from your docs with verified citations, admits when it doesn't know, and comes with measured accuracy.**
 
-[Live demo](#live-demo) · [Architecture](docs/architecture.md) · [Case study](docs/case-study.md)
+[Live demo](#live-demo) · [Showcase video & screenshots](showcase/portfolio-kit/) · [Architecture](docs/architecture.md) · [Case study](docs/case-study.md)
 
 ## What it does
 - **Answers only from your content**: PDFs, Word files, Markdown/TXT and website pages (crawled from a URL or sitemap, one domain, `robots.txt` respected).
