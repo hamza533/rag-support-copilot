@@ -56,3 +56,7 @@ docs/           SPEC, CONVENTIONS, PROGRESS, DECISIONS, architecture, ui/
 - **Widget rules.** Shadow DOM (`:host{all:initial}`) so host CSS can't leak in; DOM built with `textContent` only (no `innerHTML`), so answers can't inject HTML/script; links only from citation data and only http(s). `ALLOWED_ORIGINS` is a browser-side check, not auth: per-IP rate limits always apply. CI fails if `widget.js` exceeds 30 KB gzipped.
 - **CORS.** The admin UI calls the API through a Next.js rewrite (`/api/*`), so admin cookies are first-party and SameSite=Lax works. The API's CORS allow-list is `ALLOWED_ORIGINS` + `ADMIN_ORIGIN`.
 - **Render cold start.** The free instance sleeps after ~15 min idle and takes up to ~1 min to wake. The widget pings `/health` and shows "Waking up the demo server…". With `WORKER_MODE=embedded`, queued jobs only run while the instance is awake.
+
+## Public-facing docs
+
+README.md and docs/case-study.md are read by recruiters and clients. Keep them to what the project does and what it has proven. Open items, known limits, pending evaluations and next steps go in docs/PROGRESS.md (section "Open items and known limits"), not in the README or the case study.

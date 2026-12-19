@@ -56,3 +56,31 @@ Expected: `/health` → `{"status":"ok"}`, `/ready` → `{"status":"ready"}`; ht
 - 2026-11-25/27 – Claude Code (desktop) – Showcase v2: plain-language product copy, Fernway demo help center, warm narrated video (Gemini TTS), recaptured portfolio images, portfolio zip; ruff fixes for the showcase scripts.
 - 2026-11-28/12-02 – Claude Code (desktop) – Live demo: Neon + Render + one Vercel project; read-only demo dashboard login with masked leads; Fernway store at /demo with article pages; seed_live.sh; verified end to end.
 - 2026-12-09 – Claude Code (desktop) – Committed the portfolio pack (final video with and without music, 8 screenshots) to showcase/portfolio-kit/ and linked it from the README.
+
+## Open items and known limits
+
+Moved out of the public README and case study on 2026-12-19, so those stay focused on what the project does and has proven. Keep this list current; it is for development, not for readers of the README.
+
+### From README: Limitations & next steps
+
+- No OCR for scanned PDFs and no headless browser for JavaScript-heavy single-page sites.
+- Uploaded files live in Postgres; moving them to Blob Storage (already provisioned in Azure) is the next step for large corpora.
+- One bot per deployment (`bot_id` is reserved for multi-bot).
+- The test set still needs a hand check; the reranker setup hasn't been measured.
+- Demo GIF and video are still to do.
+
+### From README evaluation notes
+
+**Small test set, not yet hand-checked.** 50 answerable + 10 unanswerable questions (7 near-misses that use real FastAPI terms), **drafted with an LLM from the corpus; the hand check is still pending** (each line is `"reviewed": "pending-human-review"`). One question is 2 points on the answerable metrics, so the gaps between the two setups are within noise except context precision.
+
+### From README evaluation notes
+
+*Latency compares network conditions, not retrieval: the meaning-only run spanned two days of dropped connections and free-tier 503 retries (15 answers over 10 s); the hybrid run ran in one evening (1 over 10 s). Hybrid's 1.5 s / 3.2 s is the representative figure.
+
+### From README evaluation notes
+
+**Not measured:** the reranker setup (needs the `reranker` image extra, see Gotchas in AGENTS.md).
+
+### From docs/case-study.md: Limits and next steps
+
+No OCR for scanned PDFs; one bot per deployment; the optional reranker is built but not yet measured.

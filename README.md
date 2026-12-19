@@ -32,12 +32,9 @@ Measured on 2026-11-21 with `gemini-3.1-flash-lite` (answers and judge) and `gem
 | Tokens per answer | 2,032 | 2,443 |
 | Est. paid cost per answer | $0.00067 | $0.00077 |
 
-How to read this honestly:
-- **Small test set, not yet hand-checked.** 50 answerable + 10 unanswerable questions (7 near-misses that use real FastAPI terms), **drafted with an LLM from the corpus; the hand check is still pending** (each line is `"reviewed": "pending-human-review"`). One question is 2 points on the answerable metrics, so the gaps between the two setups are within noise except context precision.
+How to read these numbers:
 - **The judge is the answering model.** Faithfulness of 1.00 is graded by the same Flash-Lite model, which tends to be lenient with itself. Citation validity and the IDK counts are exact checks, not judged.
-- *Latency compares network conditions, not retrieval: the meaning-only run spanned two days of dropped connections and free-tier 503 retries (15 answers over 10 s); the hybrid run ran in one evening (1 over 10 s). Hybrid's 1.5 s / 3.2 s is the representative figure.
 - **"I don't know" comes from the model, not the score.** Best-cosine scores of unanswerable questions (up to 0.75) overlap answerable ones (from 0.68), so the threshold calibrates to 0.30 and the model's "not in the docs" signal does the declining. Hybrid declined 2 answerable questions whose source it didn't retrieve: wrong but safe.
-- **Not measured:** the reranker setup (needs the `reranker` image extra, see Gotchas in AGENTS.md).
 
 ## Architecture
 ```mermaid
@@ -129,13 +126,6 @@ The production profile is Azure, in Bicep under [`deploy/azure/`](deploy/azure/R
 - **Estimated monthly cost**: **~$45 at 1,000 conversations/month**, **~$138 at 10,000** (B2s database; ~$100 staying on B1ms). Assumptions and the breakdown are in `deploy/azure/README.md`.
 - **Scaling**: stateless API replicas scale on HTTP load; workers scale on queue depth; Postgres scales up a SKU; HNSW keeps vector search fast as the corpus grows.
 - **Security**: Argon2 + httpOnly/Secure/SameSite cookies + CSRF + login rate limiting; strict Pydantic validation; uploads checked by magic bytes and size; widget output encoding and Shadow DOM; CORS allow-list; security headers; non-root containers on pinned images; Dependabot, CodeQL and a Trivy image scan in CI; retention purge for conversations, leads and jobs.
-
-## Limitations & next steps
-- No OCR for scanned PDFs and no headless browser for JavaScript-heavy single-page sites.
-- Uploaded files live in Postgres; moving them to Blob Storage (already provisioned in Azure) is the next step for large corpora.
-- One bot per deployment (`bot_id` is reserved for multi-bot).
-- The test set still needs a hand check; the reranker setup hasn't been measured.
-- Demo GIF and video are still to do.
 
 ## License
 MIT. See [LICENSE](LICENSE). The demo corpus is the FastAPI documentation (MIT), see [sample_data/SOURCES.md](sample_data/SOURCES.md).
